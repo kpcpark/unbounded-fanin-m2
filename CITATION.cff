@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formalization, symbolic verifier, or paper, please cite it using these metadata."
+type: software
+title: "Exact Unbounded Fan-In Arithmetic Complexity C_infty(M_2) = 7 over Fields of Characteristic != 2"
+authors:
+  - family-names: "Lee"
+    given-names: "Yoon-Jong"
+    affiliation: "Independent Researcher"
+    email: "kpclee22@gmail.com"
+    # orcid: "https://orcid.org/[ORCID]"
+license: MIT
+repository-code: "https://github.com/kpcpark/unbounded-fanin-m2"
+url: "https://github.com/kpcpark/unbounded-fanin-m2"
+# doi: "[ZENODO_DOI]"
+keywords:
+  - algebraic complexity
+  - unbounded fan-in arithmetic circuits
+  - 2x2 matrix multiplication
+  - partial homogenization
+  - Strassen algorithm
+  - Lean 4
+  - Mathlib4
+references:
+  - type: article
+    title: "Partial Homogenization and the Structure of Optimal Algebraic Algorithms"
+    authors:
+      - family-names: "Spiizer"
+        given-names: "Yuval"
+    year: 2026
+    identifiers:
+      - type: other
+        value: "arXiv:2611.23622v1"
+  - type: software
+    title: "Unbounded Fan-In Lower Bounds for Finite-Dimensional Division Algebras and Exact Complexity C_infty(C^c) = 3c"
+    authors:
+      - family-names: "Lee"
+        given-names: "Yoon-Jong"
+    year: 2026
+    doi: "10.5281/zenodo.24604176"

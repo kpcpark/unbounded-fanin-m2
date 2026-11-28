@@ -1,0 +1,21 @@
+import UnboundedFanInM2
+
+#print axioms UnboundedFanInM2.lemma_e18_hyperplane_reduction
+#print axioms UnboundedFanInM2.m2_hyperplane_six_orbits
+#print axioms UnboundedFanInM2.orbit_no_rank2
+#print axioms UnboundedFanInM2.orbit3a_unique_rank2_line
+#print axioms UnboundedFanInM2.orbit_has_hessian_rank4
+#print axioms UnboundedFanInM2.orbit1_unbounded_fanin_lb
+#print axioms UnboundedFanInM2.strassen_commutator_rank_lb
+#print axioms UnboundedFanInM2.orbit2_bilinear_rank_ge_six
+#print axioms UnboundedFanInM2.pure_B_ufd_confinement
+#print axioms UnboundedFanInM2.orbit_c2_ge_six
+#print axioms UnboundedFanInM2.direct_psi_factor_uniqueness
+#print axioms UnboundedFanInM2.lemma_e13_arbitrary_depth
+#print axioms UnboundedFanInM2.orbit_e13_c_infty_ge_six
+#print axioms UnboundedFanInM2.orbit3a_unbounded_fanin_lb
+#print axioms UnboundedFanInM2.m2_strassen_upper_bound
+#print axioms UnboundedFanInM2.m2_unbounded_fanin_lb_char_ne_two
+#print axioms UnboundedFanInM2.m2_unbounded_fanin_exact_char_ne_two
+#print axioms UnboundedFanInM2.m2_unbounded_fanin_exact_char_zero
+#print axioms UnboundedFanInM2.main_theorems_summary

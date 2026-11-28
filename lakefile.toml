@@ -1,0 +1,10 @@
+name = "unbounded_fanin_m2"
+defaultTargets = ["UnboundedFanInM2"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "UnboundedFanInM2"
