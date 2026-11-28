@@ -11,7 +11,7 @@ authors:
 license: MIT
 repository-code: "https://github.com/kpcpark/unbounded-fanin-m2"
 url: "https://github.com/kpcpark/unbounded-fanin-m2"
-# doi: "[ZENODO_DOI]"
+doi: "10.5281/zenodo.24625929"
 keywords:
   - algebraic complexity
   - unbounded fan-in arithmetic circuits

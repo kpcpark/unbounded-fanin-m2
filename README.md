@@ -107,6 +107,6 @@ The mathematical proof discovery, Lean 4 formalization, and companion symbolic v
 ## 5. Citation
 
 - **Repository:** `https://github.com/kpcpark/unbounded-fanin-m2`
-- **Archival DOI:** Archival Zenodo DOI will be linked here after initial release (`10.5281/zenodo.<id>`)
+- **Archival DOI:** `https://doi.org/10.5281/zenodo.24625929`
 - **Companion Paper (`C_∞(C^c) = 3c`):** `https://doi.org/10.5281/zenodo.24604176`
 - **Primary Open-Problem Source:** Yuval Spiizer, *Partial Homogenization and the Structure of Optimal Algebraic Algorithms*, `arXiv:2611.23622v1` (2026).
