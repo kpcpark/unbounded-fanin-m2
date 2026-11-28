@@ -158,7 +158,7 @@ Over \emph{every} field $F$ (including $\F_2$), every unbounded fan-in arithmeti
 
 Before eliminating high-degree gates ($D \ge 3$), we rule out depth-$2$ (purely quadratic-span) $5$-product realizations across Orbits~$2, 3\mathrm{a}, 3\mathrm{b}, 4, 5$. Write $A' = \{a_{ij}\}$ and $B' = \{b_{kl}\}$ for the surviving row/column variable partition in $7$ variables.
 
-\begin{lemma}[Commutator Bound without Cauchy--Binet & UFD Confinement]\label{lem:c2_tools}
+\begin{lemma}[Commutator Bound without Cauchy--Binet and UFD Confinement]\label{lem:c2_tools}
 Over \emph{every} field $F$:
 \begin{enumerate}
   \item \textbf{Strassen's $1983$ commutator bound (\texttt{strassen\_commutator\_rank\_lb}):} Suppose $S_a, S_b, S_c \in M_n(F)$ lie in $\affspan_F\{u_k v_k^{\mathsf{T}} : k \in [r]\}$ with $\det(S_a) \neq 0$. Selecting a basis index set $I$ of size $n$ from $\{u_k\}$ such that $\widetilde{V}_I^{\mathsf{T}} S_a^{-1} U_I = I_n$, the idempotent projections $\Pi = \widetilde{V}_I^{\mathsf{T}} S_a^{-1} U_I$ split the complement $J = [r] \setminus I$ into at most $2(r - n)$ rank contributions inside $[S_b S_a^{-1}, S_c S_a^{-1}]$, proving
@@ -173,7 +173,7 @@ Over \emph{every} field $F$:
 Combining Lemma~\ref{lem:c2_tools}(1)--(2) with $3\times 3$ and $4\times 4$ Hessian minor obstructions eliminates every $5$-term quadratic decomposition across all five non-trivial orbits over $(2 : F) \neq 0$:
 
 \begin{theorem}[Uniform Depth-$2$ Lower Bound]\label{thm:c2}
-Over every field $F$ with $(2 : F) \neq 0$, $C_2(\mathrm{orbitPolys}\,F\,\mathrm{orb}) \ge 6$ for every $\mathrm{orb} \in \{\mathrm{orbit2}, \mathrm{orbit3a}, \mathrm{orbit3b}, \mathrm{orbit4}, \mathrm{orbit5}\}$ (\texttt{orbit\_c2\_ge\_six}).
+Over every field $F$ with $(2 : F) \neq 0$, $C_2(\mathrm{orbitPolys}\,F\,\mathrm{orb}) \ge 6$ for each $\mathrm{orb} \in \{\mathrm{orbit2},\allowbreak\ \mathrm{orbit3a},\allowbreak\ \mathrm{orbit3b},\allowbreak\ \mathrm{orbit4},\allowbreak\ \mathrm{orbit5}\}$ (\texttt{orbit\_c2\_ge\_six}).
 \end{theorem}
 
 \section{Characteristic-General Arbitrary-Depth Partial Homogenization}\label{sec:e13}
@@ -205,7 +205,7 @@ Cases $m' \le 4$ reduce trivially by degree/rank to Theorem~\ref{thm:c2}. Assume
   \begin{enumerate}
     \item $D = 3$: only $(xy + L + d)(\ell_0 + c)$ exists; comparing top homogeneous parts fixes $\ell_0 + c$ and traps all differences in $\affspan_F\{xy, \ell_0 M_1, \dots\}$, contradiction.
     \item $D = 4$: all $(3,1)$, $(2,2)$, $M_{\mathrm{other}} = 1$, and $M_{\mathrm{other}} = 2$ splits collapse via explicit degree-$(3,2)$ coefficient extraction and polarizing $(L_1 L_2)$ using $(2 : F) \neq 0$ (\texttt{orbit3a\_five\_xy\_dvd\_d4}).
-    \item $D \ge 5$ with $M_{\mathrm{other}} \ge 1$: UFD cancellation of prime linear factors (`d5_m_other_ge3_eq`, including the single equivalence class $M_{xy}=2$ via $\homcomp_{D-1},\homcomp_{D-2}$), $M_{\mathrm{other}}=2$, and $M_{\mathrm{other}}=1$ all confine pairwise differences $P_k - P_{i_{\mathrm{top}}}$ into rank-$\le 3$ spaces modulo $xy$.
+    \item $D \ge 5$ with $M_{\mathrm{other}} \ge 1$: UFD cancellation of prime linear factors (\texttt{d5\_m\_other\_ge3\_eq}, including the single equivalence class $M_{xy}=2$ via $\homcomp_{D-1},\homcomp_{D-2}$), $M_{\mathrm{other}}=2$, and $M_{\mathrm{other}}=1$ all confine pairwise differences $P_k - P_{i_{\mathrm{top}}}$ into rank-$\le 3$ spaces modulo $xy$.
     \item $D \ge 5$ with $M_{\mathrm{other}} = 0$ (\texttt{d5\_m\_other\_0\_weighted}): Assigning weights $w(x) = w(y) = 1$ and $w(z'_j) = 2$, every factor $(x y + \bar{L}_r + \lambda_r x + \mu_r y + c_r)$ (with $\bar{L}_r$ depending only on $z'$) is weight-homogeneous of top weight~$2$, and any excess $u_{\mathrm{ex}} + \alpha_k$ has weight~$1$. Since $\deg(P_k - P_{i_{\mathrm{top}}}) \le 2$ implies $P_k$ and $P_{i_{\mathrm{top}}}$ agree on total degree $\ge 3$, extracting \texttt{Polynomial.roots} fixes $\{\bar{L}_r\}$ up to permutation. Restricting the weight-$2$ terms to $x = y = 0$ (\texttt{evalXY0}) traps all resulting quadratic differences inside a $\le 3$-rank subspace (at most $\bar{L}_1 \bar{L}_2$ or $\le 3$ pairwise sums), contradicting $\rk\,H_2(c_{21}|_{x=y=0}) = 4$.
   \end{enumerate}
 \end{itemize}
