@@ -1,12 +1,20 @@
 \documentclass[11pt]{article}
 
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{array}
 \usepackage{microtype}
+\usepackage[hyphens]{url}
 \usepackage[hidelinks]{hyperref}
+\def\UrlBreaks{\do\/\do-\do_\do.}
+
+\emergencystretch=1.5em
+\allowdisplaybreaks[1]
+\DeclareRobustCommand{\code}[1]{{\upshape\ttfamily\def\_{\textunderscore\penalty0\hskip0pt\relax}#1}}
 
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
@@ -104,6 +112,7 @@ Let $\ell(A, B) = \tr(UA + VB) \neq 0$ be any nonzero homogeneous linear form ov
 \caption{Complete $\GL_2(F)^3 \rtimes \Z_2$ hyperplane orbits of $M_2|_{\ker\ell}$ (Section~\ref{sec:model}), $3 \times 3$ Hessian minor span rank, and unbounded fan-in bounds.}
 \label{tab:orbits}
 \footnotesize
+\setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.15}
 \begin{tabularx}{\textwidth}{@{}l l l l >{\raggedright\arraybackslash}X@{}}
 \toprule
@@ -121,103 +130,346 @@ $\mathrm{Orbit}~5$ & $a_{11} + a_{22} + b_{11} + b_{22} = 0$ & $\rk U = \rk V = 
 
 \section{Circuit Model, Hyperplane Reduction, and Six Orbits}\label{sec:model}
 
-We formalize Spiizer's Definition~A.1 DAG model (\texttt{ArithCircuit F V}) over any commutative ring $F$ and prove its exact equivalence with topologically ordered sequential product forms (\texttt{CircuitSeq F V m}): a polynomial list $\phi$ is computed by a DAG circuit with $m$ unbounded fan-in product gates if and only if there exist product polynomials $q_0,\dots,q_{m-1}$ with $q_i = \prod_{u \in \mathrm{factors}(i)} u$ such that each $u \in \mathrm{factors}(i)$ lies in $\affspan_F(\{1\} \cup \{X_v : v \in V\} \cup \{q_j : j < i\})$ and each $f \in \phi$ lies in $\affspan_F(\{1\} \cup \{X_v\} \cup \{q_0,\dots,q_{m-1}\})$~\cite{Lee2026DivAlg}.
+We work in Spiizer's Definition~A.1 DAG model (\code{ArithCircuit F V}) over a field $F$, equivalently formulated via topologically ordered sequential product forms (\code{CircuitSeq F V m}): a polynomial list $\phi$ is computed by an arithmetic circuit $C$ with $m = C.\mathrm{productCount}$ unbounded fan-in product gates if and only if there exist product polynomials $q_0,\dots,q_{m-1}$ with $q_i = \prod_{u \in \mathrm{factors}(i)} u$ such that each factor $u \in \mathrm{factors}(i)$ lies in $\affspan_F(\{1\} \cup \{X_v : v \in V\} \cup \{q_j : j < i\})$ and each $f \in \phi$ lies in $\affspan_F(\{1\} \cup \{X_v\} \cup \{q_0,\dots,q_{m-1}\})$~\cite{Lee2026DivAlg}. Notice that constants use \code{const} gates of cost~$0$, while an empty \code{prod} gate evaluates to~$1$ and still counts~$1$ toward product count.
 
 \begin{lemma}[Non-Redundant Pruning and Lemma~E.18 Hyperplane Reduction]\label{lem:e18}
 Over \emph{every} field $F$:
 \begin{enumerate}
-  \item Any \texttt{CircuitSeq} of length $m$ reduces to a non-redundant sequence of length $m' \le m$ computing the same targets in which every $q_k$ lies outside $\affspan_F(\{1\} \cup \{X_v\} \cup \{q_j : j < k\})$ (forcing $|\mathrm{factors}(k)| \ge 2$ non-constant factors and $\deg q_k \ge 2$).
-  \item If $C$ computes $M_2$ over $F$, then $C.\mathrm{productCount} \ge 1$ and there exists a nonzero homogeneous degree-$1$ form $\ell \in F[a_{11},\dots,b_{22}]$ (extracted from a non-constant affine factor of the first surviving product gate) together with a \texttt{CircuitSeq} of length $C.\mathrm{productCount} - 1$ over $7$ variables computing the affine restriction $M_2|_{\ker\ell}$.
+  \item Any \code{CircuitSeq} of length $m$ reduces to a non-redundant sequence of length $m' \le m$ computing the same targets in which every $q_k$ lies outside $\affspan_F(\{1\} \cup \{X_v\} \cup \{q_j : j < k\})$ (forcing $q_k \neq 0$, $\deg q_k \ge 2$, and at least two non-constant factors in $\mathrm{factors}(k)$).
+  \item If $C$ computes $M_2$ over $F$, then $C.\mathrm{productCount} \ge 1$ and there exist a nonzero homogeneous linear form $\ell \in F[a_{11},\dots,b_{22}]$ (extracted from a non-constant factor of gate~$0$) and a \code{CircuitSeq} of length $C.\mathrm{productCount} - 1$ over $7$ variables computing the affine restriction $M_2|_{\ker\ell}$.
 \end{enumerate}
 \end{lemma}
 
-Because $M_2$ is equivariant under left/right invertible matrix transforms $(A, B) \mapsto (X A Y, Y^{-1} B Z)$ for $X, Y, Z \in \GL_2(F)$ and transposition $(A, B) \mapsto (B^{\mathsf{T}}, A^{\mathsf{T}})$, encoding $\ell(A, B) = \tr(UA + VB)$ induces the action $(U, V) \mapsto (Y^{-1} U X^{-1}, Z^{-1} V Y)$ and transpose $(U, V) \mapsto (V^{\mathsf{T}}, U^{\mathsf{T}})$. Note that $VU = 0$ is $\GL_2(F)^3$-invariant. Exhaustive rank/product case analysis of $2 \times 2$ matrix pairs $(U, V) \neq (0, 0)$ proves:
+\begin{proof}
+For~(1), we argue by induction on $m$. If no gate $i < m$ lies in $\affspan_F(\{1, X_v\} \cup \{q_j : j < i\})$, the sequence is already non-redundant ($m' = m$). Otherwise pick a redundant index $i < m$ with $q_i \in \affspan_F(\{1, X_v\} \cup \{q_j : j < i\})$. Erasing index $i$ leaves a sequence $\widetilde{S}$ of length $m - 1$ (shifting indices $k > i$ down by~$1$); because any $u \in \affspan_F(\{1, X_v\} \cup \{q_j : j < k\})$ for $k > i$ or any target $f \in \affspan_F(\{1, X_v\} \cup \{q_0,\dots,q_{m-1}\})$ can substitute the linear expansion of $q_i$ in terms of $\{1, X_v\} \cup \{q_j : j < i\}$, $\widetilde{S}$ remains valid and computes the same target list $\phi$. Applying the induction hypothesis yields a non-redundant sequence $S'$ of length $m' \le m - 1 \le m$. If any gate $k < m'$ satisfied $\deg q'_k \le 1$, then $q'_k$ is a linear combination of $\{1\} \cup \{X_v\}$, lying in $\affspan_F(\{1, X_v\})$ (valid in all characteristics), contradicting non-redundancy. Consequently $q'_k \neq 0$ and $\deg q'_k \ge 2$. Since every factor $u \in \mathrm{factors}'(k)$ has nonzero degree contribution if non-constant and $q'_k$ cannot equal $c$ or $c \cdot u$ for a single factor $u$ (else $q'_k \in \affspan_F(\{1, X_v\} \cup \{q'_j : j < k\})$), at least two factors in $\mathrm{factors}'(k)$ have $\deg u \ge 1$.
+
+For~(2), apply~(1) to $S := C.\mathrm{toCircuitSeq}$ (length $m = C.\mathrm{productCount}$) to obtain a non-redundant sequence $S'$ of length $m' \le m$ computing $M_2$. Because $c_{11} = a_{11}b_{11} + a_{12}b_{21}$ has total degree~$2$, $m' = 0$ is impossible ($M_2$ cannot lie in the degree-$\le 1$ span $\affspan_F(\{1, X_v\})$), so $1 \le m' \le m$. Since $\deg q'_0 \ge 2$ and every factor $u \in \mathrm{factors}'(0)$ lies in $\affspan_F(\{1, X_v\})$ (having $\deg u \le 1$), at least one factor $u_0 \in \mathrm{factors}'(0)$ satisfies $\deg u_0 = 1$. Write $u_0 = \ell(A, B) + \beta$ with $\ell = \homcomp_1(u_0) = \sum_{v=0}^7 \alpha_v X_v \neq 0$ and $\beta \in F$. Choose $p \in \{0,\dots,7\}$ with $\alpha_p \neq 0$, let $\iota : \{0,\dots,6\} \xrightarrow{\sim} \{0,\dots,7\} \setminus \{p\}$ be the order-preserving bijection, and define the $7$-variable substitution $\sigma : F[X_0,\dots,X_7] \to F[Y_0,\dots,Y_6]$ sending $X_p \mapsto -\alpha_p^{-1}\bigl(\sum_{j=0}^6 \alpha_{\iota(j)} Y_j + \beta\bigr)$ and $X_{\iota(j)} \mapsto Y_j$ ($j \in \{0,\dots,6\}$). Similarly define the \emph{homogeneous} kernel restriction $\pi_\ell : F[X_0,\dots,X_7] \to F[Y_0,\dots,Y_6]$ by $X_p \mapsto -\alpha_p^{-1} \sum_{j=0}^6 \alpha_{\iota(j)} Y_j$ and $X_{\iota(j)} \mapsto Y_j$. Note that $\sigma(u_0) = 0$ kills $\sigma(q'_0) = 0$, so dropping gate~$0$ yields a valid sequence $S''$ of length $m' - 1 \le C.\mathrm{productCount} - 1$ computing $\sigma(M_2)$ over $\{Y_0,\dots,Y_6\}$ (replacing every occurrence of $\sigma(q'_0) = 0$ by~$0$). Because every $M_2$-output $f$ is homogeneous of degree~$2$ and $\sigma(X_v) - \pi_\ell(X_v) \in F$ for every $v \in \{0,\dots,7\}$ (equal to $-\alpha_p^{-1}\beta$ for $v = p$ and $0$ otherwise), we have $\deg\bigl(\sigma(f) - \pi_\ell(f)\bigr) \le 1$, so adding affine corrections from $\affspan_F(\{1, Y_0,\dots,Y_6\})$ preserves target membership with the \emph{same} $m' - 1$ product gates. Padding back to length $m - 1$ (if needed, or recording $m' - 1 \le C.\mathrm{productCount} - 1$ as $\Cinf$ upper bound) gives a valid \code{CircuitSeq} of length $\le C.\mathrm{productCount} - 1$ computing $M_2|_{\ker\ell}$.
+\end{proof}
+
+Because $M_2$ is equivariant under invertible matrix transforms $(A, B) \mapsto (X A Y, Y^{-1} B Z)$ for $X, Y, Z \in \GL_2(F)$ and transposition $(A, B) \mapsto (B^{\mathsf{T}}, A^{\mathsf{T}})$, encoding $\ell(A, B) = \tr(UA + VB)$ induces $(U, V) \mapsto (Y U X, Z V Y^{-1})$ under $(A, B) \mapsto (X A Y, Y^{-1} B Z)$ and $(U, V) \mapsto (V^{\mathsf{T}}, U^{\mathsf{T}})$ under transposition. Note that $(Z V Y^{-1})(Y U X) = Z(VU)X$, so $VU = 0$ is $\GL_2(F)^3$-invariant. Exhaustive rank/product classification of $2 \times 2$ matrix pairs $(U, V) \neq (0, 0)$ proves:
 
 \begin{proposition}[Complete Six-Orbit Equivalence]\label{prop:six_orbits}
-Over \emph{every} field $F$ (finite or infinite, including $\F_2$), every nonzero homogeneous linear form $\ell$ carries a variable-renaming equivalence matching $\mathrm{CircuitSeq}$ length between $M_2|_{\ker\ell}$ and $\mathrm{orbitPolys}\,F\,\mathrm{orb}$ for one of the six canonical representatives $\mathrm{orb} \in \{\mathrm{orbit1}, \mathrm{orbit2}, \mathrm{orbit3a}, \mathrm{orbit3b}, \mathrm{orbit4}, \mathrm{orbit5}\}$ in Table~\ref{tab:orbits}.
+Over \emph{every} field $F$ (finite or infinite, including $\F_2$), every nonzero homogeneous linear form $\ell$ carries an invertible linear change of variables preserving \code{CircuitSeq} length between $M_2|_{\ker\ell}$ and $\mathrm{orbitPolys}\,F\,\mathrm{orb}$ for one of the six canonical representatives $\mathrm{orb} \in \{\mathrm{orbit1}, \mathrm{orbit2}, \mathrm{orbit3a}, \mathrm{orbit3b}, \mathrm{orbit4}, \mathrm{orbit5}\}$ in Table~\ref{tab:orbits}, given explicitly in coordinates $(x_0,\dots,x_6)$ (deleting the pivot variable of $\ell = 0$ from $(a_{11}, a_{12}, a_{21}, a_{22}, b_{11}, b_{12}, b_{21}, b_{22})$) by:
+\begin{align*}
+  \mathrm{orbit1}\;(a_{22}=0):&\quad (x_0 x_3 + x_1 x_5,\;\; x_0 x_4 + x_1 x_6,\;\; x_2 x_3,\;\; x_2 x_4), \\
+  \mathrm{orbit2}\;(a_{22}=-a_{11}):&\quad (x_0 x_3 + x_1 x_5,\;\; x_0 x_4 + x_1 x_6,\;\; x_2 x_3 - x_0 x_5,\;\; x_2 x_4 - x_0 x_6), \\
+  \mathrm{orbit3a}\;(b_{22}=-a_{11}):&\quad (x_0 x_4 + x_1 x_6,\;\; x_0 x_5 - x_1 x_0,\;\; x_2 x_4 + x_3 x_6,\;\; x_2 x_5 - x_3 x_0), \\
+  \mathrm{orbit3b}\;(b_{11}=-a_{11}):&\quad (-x_0^2 + x_1 x_5,\;\; x_0 x_4 + x_1 x_6,\;\; -x_2 x_0 + x_3 x_5,\;\; x_2 x_4 + x_3 x_6), \\
+  \mathrm{orbit4}\;(b_{11}=-a_{11}-a_{22}):&\quad \bigl(-x_0^2 - x_0 x_3 + x_1 x_5,\;\; x_0 x_4 + x_1 x_6, \\*
+  &\qquad -x_2 x_0 - x_2 x_3 + x_3 x_5,\;\; x_2 x_4 + x_3 x_6\bigr), \\
+  \mathrm{orbit5}\;(b_{22}=-a_{11}-a_{22}-b_{11}):&\quad \bigl(x_0 x_4 + x_1 x_6,\;\; x_0 x_5 - x_1(x_0+x_3+x_4), \\*
+  &\qquad x_2 x_4 + x_3 x_6,\;\; x_2 x_5 - x_3(x_0+x_3+x_4)\bigr).
+\end{align*}
 \end{proposition}
 
-\section{Symmetric Hessian Minors and Orbit~1 Elimination}
+\begin{proof}
+Write $\ell(A, B) = \tr(UA + VB)$ with $(U, V) \in M_2(F)^2 \setminus \{(0, 0)\}$. For $X, Y, Z \in \GL_2(F)$, substituting $(A', B') = (X A Y, Y^{-1} B Z)$ satisfies $M_2(A', B') = X M_2(A, B) Z$, an invertible $F$-linear automorphism of the $4$-dimensional target space $\affspan_F\{c_{11}, c_{12}, c_{21}, c_{22}\}$, while $\tr(U A' + V B') = \tr((Y U X) A + (Z V Y^{-1}) B)$. Similarly, transposition $(A, B) \mapsto (B^{\mathsf{T}}, A^{\mathsf{T}})$ maps $M_2(A, B) \mapsto M_2(A, B)^{\mathsf{T}}$ and sends $(U, V) \mapsto (V^{\mathsf{T}}, U^{\mathsf{T}})$. Because invertible linear variable changes and target automorphisms preserve $\affspan_F(\{1, X_v\} \cup \{q_j : j < k\})$ gate-by-gate without changing \code{CircuitSeq} length, we only need to classify $(U, V) \neq (0, 0)$ under $(U, V) \mapsto (Y U X, Z V Y^{-1})$ and $(U, V) \mapsto (V^{\mathsf{T}}, U^{\mathsf{T}})$. Applying transposition if $\rk(U) < \rk(V)$, assume $\rk(U) \ge \rk(V)$, leaving six rank cases in $\{0,1,2\}$:
+\begin{enumerate}
+  \item $\rk(U) = 1, \rk(V) = 0$: Standard row-column equivalence $Y U X = E_{22} = \begin{psmallmatrix}0&0\\0&1\end{psmallmatrix}$ yields $a_{22} = 0$ ($\mathrm{orbit1}$).
+  \item $\rk(U) = 2, \rk(V) = 0$: Take $Y = I_2, X = U^{-1}$ so $(U, V) \mapsto (I_2, 0)$, yielding $a_{11} + a_{22} = 0$ ($\mathrm{orbit2}$).
+  \item $\rk(U) = 1, \rk(V) = 1$: Choose $X_0, Y_0 \in \GL_2(F)$ sending $U$ to $E_{11} = \begin{psmallmatrix}1&0\\0&0\end{psmallmatrix}$, and put $V' = V Y_0^{-1}$ of rank~$1$.
+  If $VU = 0$, then $V' E_{11} = 0$, so column~$1$ of $V'$ vanishes and column~$2$ is nonzero; choosing $Z_1 \in \GL_2(F)$ sending column~$2$ of $V'$ to $(0, 1)^{\mathsf{T}}$ yields $(E_{11}, E_{22})$, i.e.\ $a_{11} + b_{22} = 0$ ($\mathrm{orbit3a}$).
+  If $VU \neq 0$, column~$1$ of $V'$ is nonzero and column~$2$ equals $\lambda$ times column~$1$ for some $\lambda \in F$. Setting $Y_1 = \begin{psmallmatrix}1&\lambda\\0&1\end{psmallmatrix}$ preserves $Y_1 E_{11} = E_{11}$ while $V' Y_1^{-1} = V' \begin{psmallmatrix}1&-\lambda\\0&1\end{psmallmatrix}$ kills column~$2$ and retains nonzero column~$1$. Taking $Z_1 \in \GL_2(F)$ sending column~$1$ to $(1, 0)^{\mathsf{T}}$ yields $(E_{11}, E_{11})$, i.e.\ $a_{11} + b_{11} = 0$ ($\mathrm{orbit3b}$).
+  \item $\rk(U) = 2, \rk(V) = 1$: Setting $X_0 = U^{-1}, Y_0 = I_2$ reduces $(U, V)$ to $(I_2, V)$. For any $Y, Z \in \GL_2(F)$, choosing $X = Y^{-1}$ fixes $Y I_2 X = I_2$ and acts on $V$ via $(Y, Z) \mapsto Z V Y^{-1}$; since $\GL_2(F) \times \GL_2(F)$ acts transitively on rank-$1$ matrices in $M_2(F)$, we obtain $(I_2, E_{11})$, i.e.\ $a_{11} + a_{22} + b_{11} = 0$ ($\mathrm{orbit4}$).
+  \item $\rk(U) = 2, \rk(V) = 2$: Setting $X = U^{-1}, Y = I_2$ gives $(I_2, V)$, and choosing $(X, Y, Z) = (I_2, I_2, V^{-1})$ gives $(I_2, I_2)$, i.e.\ $a_{11} + a_{22} + b_{11} + b_{22} = 0$ ($\mathrm{orbit5}$).
+\end{enumerate}
+Finally, choosing the natural kernel restriction coordinate isomorphism matching each canonical representative (eliminating $a_{22}$ for Orbits~$1, 2$; $b_{22}$ for Orbits~$3\mathrm{a}, 5$; $b_{11}$ for Orbits~$3\mathrm{b}, 4$) maps $M_2|_{\ker\ell}$ to $\mathrm{orbitPolys}\,F\,\mathrm{orb}$ (note in Table~\ref{tab:lean_map}, the elimination order and sign conventions agree identically after permuting/scaling coordinates, preserving circuit complexity over every field $F$).
+\end{proof}
 
-For a $7$-variable quadratic polynomial $q \in F[X_0,\dots,X_6]$, define the symmetric scaled Hessian matrix $H_2(q) \in M_7(F)$ by diagonal entries $2\,\mathrm{coeff}_{X_i^2}(q)$ and off-diagonal entries $\mathrm{coeff}_{X_i X_j}(q)$ ($i \neq j$). Whenever $q = \ell_1 \ell_2$ for homogeneous degree-$1$ forms $\ell_1, \ell_2$, we have $H_2(\ell_1 \ell_2) = v_1 v_2^{\mathsf{T}} + v_2 v_1^{\mathsf{T}}$, which has rank $\le 2$ over every commutative ring; hence all $3 \times 3$ minors of $H_2(\ell_1 \ell_2)$ vanish identically (\texttt{det3\_rank2\_eq\_zero}).
+\section{Symmetric Hessian Minors and Orbit~1 Elimination}\label{sec:hessian_orbit1}
 
-Applying explicit $3 \times 3$ and $4 \times 4$ minors of $H_2\bigl(\sum_{r=0}^3 \alpha_r f_r\bigr)$ on each orbit's quadratic target tuple $(f_0, f_1, f_2, f_3)$ establishes:
-\begin{itemize}
-  \item \textbf{Pure-cube rank-$2$ obstruction (\texttt{orbit\_no\_rank2}):} Over $(2 : F) \neq 0$, on each of Orbits~$2, 3\mathrm{b}, 4, 5$, four explicit $3 \times 3$ minors equal $\pm \alpha_k^3$ or $2\alpha_0^3$, forcing $\alpha_0 = \alpha_1 = \alpha_2 = \alpha_3 = 0$. Hence no nonzero rank-$\le 2$ polynomial lies in the target span.
-  \item \textbf{Unique rank-$2$ line on Orbit~$3\mathrm{a}$ (\texttt{orbit3a\_unique\_rank2\_line}):} Over \emph{every} field $F$, three explicit $3 \times 3$ minors evaluate to $\alpha_0^3, \alpha_2^3, \alpha_3^3$, forcing every rank-$\le 2$ linear combination to be a scalar multiple of $c_{12} = a_{11}(b_{12} - a_{12})$.
-  \item \textbf{Hessian rank-$4$ witness (\texttt{orbit\_has\_hessian\_rank4}):} Over \emph{every} field $F$, all five orbits $2, 3\mathrm{a}, 3\mathrm{b}, 4, 5$ possess a target polynomial whose $H_2$ has a $4 \times 4$ minor of determinant $\pm 1 \neq 0$.
-\end{itemize}
+For a $7$-variable polynomial $q \in F[X_0,\dots,X_6]$, define its symmetric scaled Hessian matrix $H_2(q) \in M_7(F)$ by diagonal entries $(H_2(q))_{i,i} = 2\,\mathrm{coeff}_{X_i^2}(q)$ and off-diagonal entries $(H_2(q))_{i,j} = \mathrm{coeff}_{X_i X_j}(q)$ ($i \neq j$). Note that $H_2$ is $F$-linear and annihilates all degree-$\le 1$ polynomials. Whenever $q = \ell_1 \ell_2$ for homogeneous degree-$1$ forms $\ell_1 = \sum_i u_i X_i$ and $\ell_2 = \sum_i w_i X_i$, we have $H_2(\ell_1 \ell_2) = u w^{\mathsf{T}} + w u^{\mathsf{T}}$ over \emph{every} commutative ring $F$ (even in characteristic~$2$, where $(H_2)_{i,i} = 2 u_i w_i$ cancels identically with $u_i w_i + w_i u_i$).
 
-For Orbit~$1$ ($a_{22} = 0$), the two variables $X_1 = \{b_{21}, b_{22}\}$ appear only in $c_{11}, c_{12}$ multiplying $a_{12}$. Applying our topological elimination loop~\cite{Lee2026DivAlg} on $X_1$ eliminates both variables (dropping at least $2$ product gates), and setting $a_{12} \mapsto 0$ leaves four linearly independent monomials $\{a_{11}b_{11}, a_{11}b_{12}, a_{21}b_{11}, a_{21}b_{12}\}$ inside the remaining active gates:
+\begin{lemma}[Hessian Rank and Pure-Cube / Unit Minors]\label{lem:hessian}
+Write $(f_0, f_1, f_2, f_3) := \mathrm{orbitPolys}\,F\,\mathrm{orb}$ for the four quadratic targets in $7$ variables. Over every commutative ring $F$:
+\begin{enumerate}
+  \item For every pair of homogeneous degree-$1$ forms $\ell_1, \ell_2$, every $3 \times 3$ submatrix determinant of $H_2(\ell_1 \ell_2) = u w^{\mathsf{T}} + w u^{\mathsf{T}}$ vanishes identically (\code{det3\_rank2\_eq\_zero}).
+  \item Evaluating explicit $3 \times 3$ minors of $H_2\bigl(\sum_{r=0}^3 \alpha_r f_r\bigr)$ (rows $\times$ columns, $0$-indexed in $\{0,\dots,6\}$) yields:
+  \begin{center}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Orbit & Exact $3 \times 3$ Minors of $H_2(\sum_{r=0}^3 \alpha_r f_r)$ \\
+    \midrule
+    $\mathrm{orbit2}$ & $(0,1,3)\!\times\!(0,3,5) \mapsto \alpha_0^3$,\; $(0,1,4)\!\times\!(0,4,6) \mapsto \alpha_1^3$,\newline $(0,2,3)\!\times\!(2,3,5) \mapsto \alpha_2^3$,\; $(0,2,4)\!\times\!(2,4,6) \mapsto \alpha_3^3$ \\
+    $\mathrm{orbit3a}$ & $(0,1,4)\!\times\!(0,4,6) \mapsto \alpha_0^3$,\; $(2,3,4)\!\times\!(2,4,6) \mapsto \alpha_2^3$,\newline $(0,2,3)\!\times\!(0,3,5) \mapsto \alpha_3^3$ \\
+    $\mathrm{orbit3b}$ & $(0,1,5)\!\times\!(0,1,5) \mapsto 2\alpha_0^3$,\; $(0,1,4)\!\times\!(0,4,6) \mapsto \alpha_1^3$,\newline $(0,2,3)\!\times\!(0,2,5) \mapsto -\alpha_2^3$,\; $(2,3,4)\!\times\!(2,4,6) \mapsto \alpha_3^3$ \\
+    $\mathrm{orbit4}$ & $(0,1,3)\!\times\!(0,3,5) \mapsto \alpha_0^3$,\; $(0,1,4)\!\times\!(0,4,6) \mapsto \alpha_1^3$,\newline $(0,2,3)\!\times\!(0,2,5) \mapsto -\alpha_2^3$,\; $(2,3,4)\!\times\!(2,4,6) \mapsto \alpha_3^3$ \\
+    $\mathrm{orbit5}$ & $(0,1,4)\!\times\!(0,4,6) \mapsto \alpha_0^3$,\; $(0,1,3)\!\times\!(0,1,5) \mapsto \alpha_1^3$,\newline $(2,3,4)\!\times\!(2,4,6) \mapsto \alpha_2^3$,\; $(0,2,3)\!\times\!(0,3,5) \mapsto \alpha_3^3$ \\
+    \bottomrule
+  \end{tabularx}
+  \end{center}
+  Hence, whenever $(2 : F) \neq 0$, no nonzero rank-$\le 2$ quadratic $\ell_1 \ell_2$ lies in $\affspan_F\{f_0, f_1, f_2, f_3\}$ on Orbits~$2, 3\mathrm{b}, 4, 5$ (\code{orbit\_no\_rank2}); while over \emph{every} field $F$ on Orbit~$3\mathrm{a}$, any rank-$\le 2$ linear combination forces $\alpha_0 = \alpha_2 = \alpha_3 = 0$, leaving only multiples of $f_1 = x_0(x_5 - x_1)$ (\code{orbit3a\_unique\_rank2\_line}).
+  \item Over \emph{every} field $F$, each orbit $2, 3\mathrm{a}, 3\mathrm{b}, 4, 5$ admits a target polynomial $f_k$ whose $4 \times 4$ principal Hessian minor has determinant $+1$: specifically $(0,3,1,5)$ of $H_2(f_0)$ on $\mathrm{orbit2}$; and $(0,4,1,6)$ of $H_2(f_0)$ ($\mathrm{orbit3a}, \mathrm{orbit5}$) and $H_2(f_1)$ ($\mathrm{orbit3b}, \mathrm{orbit4}$) (\code{orbit\_has\_hessian\_rank4}).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), every column $j$ of $u w^{\mathsf{T}} + w u^{\mathsf{T}}$ equals $w_j u + u_j w$, so on any $3$-element row subset $\{i_1,i_2,i_3\}$ and column subset $\{j_1,j_2,j_3\}$ the $3\times 3$ determinant splits by multilinearity into a sum of $2^3 = 8$ determinants of matrices whose columns are scalar multiples of only $u|_{I}$ or $w|_{I}$; by pigeonhole, at least two columns of every summand are proportional, so its determinant vanishes over every commutative ring $F$ (requiring no division by~$2$ or matrix rank theorems). Parts~(2) and~(3) follow by direct polynomial evaluation of the listed $3 \times 3$ and $4 \times 4$ submatrices: for instance, on $\mathrm{orbit3b}$, $f_0 = -x_0^2 + x_1 x_5$ gives $(0,1,5) \times (0,1,5)$ minor $\begin{psmallmatrix}-2\alpha_0 & 0 & 0\\0 & 0 & \alpha_0\\0 & \alpha_0 & 0\end{psmallmatrix}$ of determinant $2\alpha_0^3$ (vanishing iff $\alpha_0 = 0$ when $(2 : F) \neq 0$), and for~(3) each $4\times 4$ witness is a block direct sum of two $\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$ blocks, of determinant $(-1)(-1) = 1 \neq 0$ over every field $F$.
+\end{proof}
 
 \begin{theorem}[Orbit~1 Lower Bound over Every Field]\label{thm:orbit1}
-Over \emph{every} field $F$ (including $\F_2$), every unbounded fan-in arithmetic circuit $C$ computing $\mathrm{Orbit}~1$ satisfies $6 \le C.\mathrm{productCount}$ (\texttt{orbit1\_unbounded\_fanin\_lb}). Together with the $6$-gate Strassen specialization, $\Cinf(\mathrm{Orbit}~1) = 6$.
+Over \emph{every} field $F$ (including $\F_2$), every unbounded fan-in arithmetic circuit $C$ computing $\mathrm{orbitPolys}\,F\,\mathrm{orbit1}$ satisfies $6 \le C.\mathrm{productCount}$ (\code{orbit1\_unbounded\_fanin\_lb}). Together with specializing $a_{22} = 0$ in Strassen's $7$-product circuit, $\Cinf(\mathrm{Orbit}~1) = 6$.
 \end{theorem}
+
+\begin{proof}
+In variables $(a_{11}, a_{12}, a_{21}, b_{11}, b_{12}, b_{21}, b_{22})$, Orbit~1 has target tuple
+\[
+  f_0 = a_{11}b_{11} + a_{12}b_{21}, \qquad
+  f_1 = a_{11}b_{12} + a_{12}b_{22}, \qquad
+  f_2 = a_{21}b_{11}, \qquad
+  f_3 = a_{21}b_{12}.
+\]
+Partition the variables as $X_1 = \{b_{21}, b_{22}\}$ ($|X_1| = 2$) and $X_2 = \{a_{11}, a_{12}, a_{21}, b_{11}, b_{12}\}$. Convert $C$ via Lemma~\ref{lem:e18} into a \code{CircuitSeq} $S$ of length $m = C.\mathrm{productCount}$, and apply our $2$-step topological elimination loop~\cite[Lemma~3.2]{Lee2026DivAlg} on $X_1 \sqcup X_2$ with step budget $d = 2$ (using $\phi = (f_0,f_1,f_2,f_3)$ directly). This produces a valid active state $(A, E, q_{\mathrm{cur}}, \mathrm{factors}_{\mathrm{cur}})$ and an $F$-algebra endomorphism $\sigma$ fixing $X_2$ pointwise and $X_1 \setminus E$ pointwise, with $|A| + |E| \le m$, such that either $|E| = 2$ or $|E| < 2$ and $\forall k \in A,\, \vars(q_{\mathrm{cur}}(k)) \cap X_1 = \emptyset$.
+
+We claim $|E| = 2$ holds in the second branch as well. Suppose $b_{21} \notin E$ while $\forall k \in A,\, \vars(q_{\mathrm{cur}}(k)) \cap \{b_{21},\allowbreak b_{22}\} = \emptyset$. Then $\sigma(b_{21}) = b_{21}$ while $\sigma(a_{11}), \sigma(a_{12}), \sigma(b_{11})$ stay fixed in $X_2$, so $\sigma(f_0) = a_{11}b_{11} + a_{12}b_{21}$ contains the quadratic monomial $a_{12}b_{21}$ with coefficient~$1$. Yet the loop invariant places $\sigma(f_0) \in \affspan_F(\mathrm{AffActive}(E, X_2) \cup q_{\mathrm{cur}}(A))$, where $\mathrm{AffActive}(E, X_2)$ has degree~$\le 1$ and $q_{\mathrm{cur}}(A) \subseteq F[X_2]$ lacks $b_{21}$, a contradiction. Symmetrically, $b_{22} \notin E$ contradicts $\sigma(f_1) = a_{11}b_{12} + a_{12}b_{22}$ containing $a_{12}b_{22}$. Thus $E = \{b_{21}, b_{22}\}$ and $|E| = 2$ unconditionally.
+
+Now apply the evaluation homomorphism $\pi : F[X_1 \sqcup X_2] \to F[X_2]$ sending $b_{21}, b_{22} \mapsto 0$ and $a_{12} \mapsto 0$ while fixing $\{a_{11}, a_{21}, b_{11}, b_{12}\}$ pointwise. Because $\sigma$ fixes $\{a_{11}, a_{12}, a_{21}, b_{11}, b_{12}\}$ pointwise and annihilating $b_{21}, b_{22}, a_{12}$ kills $\pi(\sigma(a_{12}b_{21})) = 0 \cdot \pi(\sigma(b_{21})) = 0$, we obtain
+\[
+  \pi(\sigma(f_0)) = a_{11} b_{11}, \quad
+  \pi(\sigma(f_1)) = a_{11} b_{12}, \quad
+  \pi(\sigma(f_2)) = a_{21} b_{11}, \quad
+  \pi(\sigma(f_3)) = a_{21} b_{12}.
+\]
+Each $\pi(\sigma(f_j))$ lies in
+\[
+  \pi\bigl(\affspan_F(\mathrm{AffActive}(E, X_2) \cup q_{\mathrm{cur}}(A))\bigr)
+  \;=\;
+  \affspan_F\bigl(\{1, a_{11}, a_{21}, b_{11}, b_{12}\} \cup \{\pi(q_{\mathrm{cur}}(k)) : k \in A\}\bigr).
+\]
+Quotienting by the affine span $\affspan_F\{1, a_{11}, a_{21}, b_{11}, b_{12}\}$ (whose degree-$2$ homogeneous part is~$0$) shows that the four distinct degree-$2$ monomials $\{a_{11}b_{11}, a_{11}b_{12}, a_{21}b_{11}, a_{21}b_{12}\}$ lie in $\affspan_F\{\homcomp_2(\pi(q_{\mathrm{cur}}(k))) : k \in A\}$. Because distinct monomials are linearly independent over \emph{every} field $F$ (including $\F_2$), the spanning set has size $|A| \ge 4$. Combining this with $|A| + |E| \le m$ and $|E| = 2$ yields $m \ge 4 + 2 = 6$. Conversely, setting $a_{22} = 0$ in Strassen's $7$-product circuit (Lemma~\ref{lem:upper_bounds}) annihilates $M_4 = a_{22}(b_{21} - b_{11}) = 0$, leaving $6$ products.
+\end{proof}
 
 \section{Quadratic Span Bound \texorpdfstring{$C_2 \ge 6$}{C\_2 >= 6} via Commutator Rank and UFD Confinement}
 
-Before eliminating high-degree gates ($D \ge 3$), we rule out depth-$2$ (purely quadratic-span) $5$-product realizations across Orbits~$2, 3\mathrm{a}, 3\mathrm{b}, 4, 5$. Write $A' = \{a_{ij}\}$ and $B' = \{b_{kl}\}$ for the surviving row/column variable partition in $7$ variables.
+Before eliminating high-degree gates ($D \ge 3$), we rule out depth-$2$ (quadratic-span) $5$-product realizations across Orbits~$2, 3\mathrm{a}, 3\mathrm{b}, 4, 5$. Write $A' \sqcup B'$ for the $7$-variable split obtained by deleting the hyperplane pivot variable from $\{a_{11},a_{12},a_{21},a_{22}\}$ and $\{b_{11},b_{12},b_{21},b_{22}\}$: specifically $(|A'|, |B'|) = (3, 4)$ on Orbit~$2$, and $(|A'|, |B'|) = (4, 3)$ on Orbits~$3\mathrm{a}, 3\mathrm{b}, 4, 5$.
 
 \begin{lemma}[Commutator Bound without Cauchy--Binet and UFD Confinement]\label{lem:c2_tools}
 Over \emph{every} field $F$:
 \begin{enumerate}
-  \item \textbf{Strassen's $1983$ commutator bound (\texttt{strassen\_commutator\_rank\_lb}):} Suppose $S_a, S_b, S_c \in M_n(F)$ lie in $\affspan_F\{u_k v_k^{\mathsf{T}} : k \in [r]\}$ with $\det(S_a) \neq 0$. Selecting a basis index set $I$ of size $n$ from $\{u_k\}$ such that $\widetilde{V}_I^{\mathsf{T}} S_a^{-1} U_I = I_n$, the idempotent projections $\Pi = \widetilde{V}_I^{\mathsf{T}} S_a^{-1} U_I$ split the complement $J = [r] \setminus I$ into at most $2(r - n)$ rank contributions inside $[S_b S_a^{-1}, S_c S_a^{-1}]$, proving
+  \item \textbf{Strassen's $1983$ commutator bound (\code{strassen\_commutator\_rank\_lb}):} Suppose $S_a, S_b, S_c \in M_n(F)$ lie in $\affspan_F\{u_k v_k^{\mathsf{T}} : k \in \{0,\dots,r-1\}\}$ with $\det(S_a) \neq 0$. Then
   \[
-    2n + \rk\bigl([S_b S_a^{-1}, S_c S_a^{-1}]\bigr) \;\le\; 2r
+    2n + \rk\bigl([S_b S_a^{-1}, S_c S_a^{-1}]\bigr) \;\le\; 2r,
   \]
-  without invoking Cauchy--Binet or characteristic-$0$ hypotheses. Applied to the trace-$0$ $A$-slice matrices on Orbit~$2$ ($n = 4$, $\rk\,[S_b S_a^{-1}, S_c S_a^{-1}] = 4$), this yields $\Cinf^{\mathrm{bilin}}(\mathrm{Orbit}~2) \ge 6$ (\texttt{orbit2\_bilinear\_rank\_ge\_six}).
-  \item \textbf{Pure-$B'$ UFD confinement (\texttt{pure\_B\_ufd\_confinement}):} If $5$ rank-$1$ quadratic products $u_k w_k$ span a target tuple whose outputs contain no pure-$B'$ quadratic terms, then splitting each affine factor into $A'$- and $B'$-linear parts enforces $\sum_k (\text{pure-}B'\text{ term}_k) = 0$. Whenever $|B'| \ge 3$ and some common kernel $\ker \ell_{i_0, B} \cap \ker m_{i_0, B}$ supports at least two pure-$B'$ contributors, unique factorization in the polynomial UFD $F[B']$ forces pure-$B'$ cancellations to vanish inside each pair or isolate a $1$-dimensional span.
+  without invoking Cauchy--Binet or characteristic-$0$ assumptions. Writing Orbit~$2$ ($a_{22} = -a_{11}$) outputs as $A'$-slice matrices acting on $(b_{11},b_{12},b_{21},b_{22})^{\mathsf{T}}$ gives $S_{a_{11}} = \mathrm{diag}(1,1,-1,-1)$ ($\det = 1$), $S_{a_{12}} = \begin{psmallmatrix}0&I_2\\0&0\end{psmallmatrix}$, and $S_{a_{21}} = \begin{psmallmatrix}0&0\\I_2&0\end{psmallmatrix}$ with commutator $[S_{a_{12}}S_{a_{11}}^{-1}, S_{a_{21}}S_{a_{11}}^{-1}] = \mathrm{diag}(-1,-1,1,1)$ of rank~$4$, forcing every bilinear realization of $\mathrm{Orbit}~2$ to use at least $4 + \tfrac{4}{2} = 6$ products (\code{orbit2\_bilinear\_rank\_ge\_six}).
+  \item \textbf{Pure-block UFD confinement (\code{pure\_B\_ufd\_confinement}):} Let $W$ be a finite set of variables with $|W| \ge 3$ and let $Q_W \in F[W]$ be nonzero homogeneous of degree~$2$. Suppose $I$ is a nonempty finite index set and $(u_k, w_k)_{k \in I}$ are pairs of linear forms in $F[W]$ satisfying $u_k w_k = r_k Q_W$ with $r_k \in F \setminus \{0\}$ for all $k \in I$. Then there exist two linear forms $\ell_1, \ell_2 \in F[W]$ such that $\{u_k, w_k : k \in I\} \subseteq \affspan_F\{\ell_1, \ell_2\}$, leaving a nonzero common kernel $\ker(\ell_1) \cap \ker(\ell_2) \subseteq F^W$ of dimension at least $|W| - 2 \ge 1$ on which $u_k = w_k = 0$ simultaneously for every $k \in I$.
 \end{enumerate}
 \end{lemma}
 
-Combining Lemma~\ref{lem:c2_tools}(1)--(2) with $3\times 3$ and $4\times 4$ Hessian minor obstructions eliminates every $5$-term quadratic decomposition across all five non-trivial orbits over $(2 : F) \neq 0$:
+\begin{proof}
+For~(1), expand $S_a = \sum_{k=0}^{r-1} \alpha_k u_k v_k^{\mathsf{T}}$, $S_b = \sum_{k=0}^{r-1} \beta_k u_k v_k^{\mathsf{T}}$, and $S_c = \sum_{k=0}^{r-1} \gamma_k u_k v_k^{\mathsf{T}}$. Let $I_0 = \{k : \alpha_k \neq 0\}$. Since $S_a$ has rank~$n$, $\{u_k : k \in I_0\}$ spans $F^n$, so we may pick an $n$-element subset $I \subseteq I_0$ whose columns form a basis of $F^n$ and set $J := \{0,\dots,r-1\} \setminus I$ ($|J| = r - n$). Conjugating all matrices by $U_I^{-1}$ (which preserves $\rk([S_b S_a^{-1}, S_c S_a^{-1}])$), assume $u_i = e_i$ for $i \in I$, and define $w_k^{\mathsf{T}} := \alpha_k v_k^{\mathsf{T}} S_a^{-1}$ for $k \in I_0$ and $\tilde{w}_j^{\mathsf{T}} := v_j^{\mathsf{T}} S_a^{-1}$ for $j \in J \setminus I_0$. Then $I_n = \sum_{i \in I} e_i w_i^{\mathsf{T}} + \sum_{j \in J \cap I_0} u_j w_j^{\mathsf{T}}$, so row-$i$ extraction yields $w_i^{\mathsf{T}} = e_i^{\mathsf{T}} - \sum_{j \in J \cap I_0} u_{j,i} w_j^{\mathsf{T}}$. Substituting this into $X := S_b S_a^{-1}$ and $Y := S_c S_a^{-1}$ (with $\tilde{b}_k := \beta_k/\alpha_k$, $\tilde{c}_k := \gamma_k/\alpha_k$ for $k \in I_0$) produces
+\[
+  X = D_b + E_b, \qquad Y = D_c + E_c,
+\]
+where $D_b = \mathrm{diag}(\tilde{b}_i)_{i \in I}$, $D_c = \mathrm{diag}(\tilde{c}_i)_{i \in I}$, and
+\[
+  E_b = \sum_{j \in J \cap I_0} y_{j,b} w_j^{\mathsf{T}} + \sum_{j \in J \setminus I_0} \beta_j u_j \tilde{w}_j^{\mathsf{T}}, \qquad
+  y_{j,b} := (\tilde{b}_j I_n - D_b) u_j
+\]
+(and analogously $E_c$ with $y_{j,c} := (\tilde{c}_j I_n - D_c) u_j$). Now compute $[X, Y] = [D_b, D_c] + (D_b E_c - D_c E_b) + (E_b D_c - E_c D_b + E_b E_c - E_c E_b)$. We have $[D_b, D_c] = 0$; every column of $E_b D_c + E_b E_c$ lies in $\mathrm{im}(E_b)$, and every column of $-E_c D_b - E_c E_b$ lies in $\mathrm{im}(E_c)$. Crucially, for $j \in J \cap I_0$,
+\[
+  D_b y_{j,c} - D_c y_{j,b}
+  = D_b(\tilde{c}_j I_n - D_c)u_j - D_c(\tilde{b}_j I_n - D_b)u_j
+  = \tilde{b}_j y_{j,c} - \tilde{c}_j y_{j,b},
+\]
+so every column of $[X, Y]$ lies inside the subspace spanned by $\{y_{j,b}, y_{j,c} : j \in J \cap I_0\} \cup \{u_j, (\beta_j D_b - \gamma_j D_c)u_j : j \in J \setminus I_0\}$, which has at most $2|J| = 2(r - n)$ generators. Hence $\rk([X, Y]) \le 2(r - n)$, giving $2n + \rk([X, Y]) \le 2r$. For Orbit~$2$, direct $4\times 4$ multiplication verifies $S_{a_{12}}S_{a_{11}}^{-1} = -S_{a_{12}}$, $S_{a_{21}}S_{a_{11}}^{-1} = S_{a_{21}}$, and $[S_{a_{12}}S_{a_{11}}^{-1}, S_{a_{21}}S_{a_{11}}^{-1}] = \mathrm{diag}(-1,-1,1,1)$ of rank~$4$ over every field, so $8 + 4 \le 2r \implies r \ge 6$.
+
+For~(2), because $F[W]$ is a unique factorization domain in which every nonzero homogeneous degree-$1$ polynomial is prime (irreducible) and units are nonzero scalars $F^\times$, picking any index $k_1 \in I$ (which exists since $I \neq \emptyset$) fixes $Q_W = r_{k_1}^{-1} u_{k_1} w_{k_1}$. Because $Q_W \neq 0$, both $u_{k_1}$ and $w_{k_1}$ are nonzero homogeneous linear forms, hence prime in $F[W]$. For every $k \in I$, $u_k w_k = r_k r_{k_1}^{-1} u_{k_1} w_{k_1}$ forces each linear factor $u_k, w_k$ to be a scalar multiple of either $u_{k_1}$ or $w_{k_1}$, putting all $\{u_k, w_k : k \in I\}$ inside $\affspan_F\{u_{k_1}, w_{k_1}\}$. Taking $\ell_1 = u_{k_1}, \ell_2 = w_{k_1}$, rank-nullity gives $\dim_F(\ker \ell_1 \cap \ker \ell_2) \ge |W| - 2 \ge 1$.
+\end{proof}
+
+Combining Lemma~\ref{lem:c2_tools}(1)--(2) with Lemma~\ref{lem:hessian} eliminates every $5$-term quadratic decomposition across all five non-trivial orbits over $(2 : F) \neq 0$:
 
 \begin{theorem}[Uniform Depth-$2$ Lower Bound]\label{thm:c2}
-Over every field $F$ with $(2 : F) \neq 0$, $C_2(\mathrm{orbitPolys}\,F\,\mathrm{orb}) \ge 6$ for each $\mathrm{orb} \in \{\mathrm{orbit2},\allowbreak\ \mathrm{orbit3a},\allowbreak\ \mathrm{orbit3b},\allowbreak\ \mathrm{orbit4},\allowbreak\ \mathrm{orbit5}\}$ (\texttt{orbit\_c2\_ge\_six}).
+Over every field $F$ with $(2 : F) \neq 0$, $C_2(\mathrm{orbitPolys}\,F\,\mathrm{orb}) \ge 6$ for each $\mathrm{orb} \in \{\mathrm{orbit2},\allowbreak\ \mathrm{orbit3a},\allowbreak\ \mathrm{orbit3b},\allowbreak\ \mathrm{orbit4},\allowbreak\ \mathrm{orbit5}\}$ (\code{orbit\_c2\_ge\_six}).
 \end{theorem}
+
+\begin{proof}
+Suppose toward a contradiction that five rank-$1$ quadratic forms $u_k w_k$ ($k \in \{0,\dots,4\}$, with $u_k, w_k$ homogeneous linear in $A' \sqcup B'$) span $(f_0,f_1,f_2,f_3) := \mathrm{orbitPolys}\,F\,\mathrm{orb}$: $f_j = \sum_{k=0}^4 v_{j,k} u_k w_k$. Notice first (\code{orbit\_linearIndependent}) that $\{f_0, f_1, f_2, f_3\}$ are $F$-linearly independent on every orbit because four distinct degree-$(1,1)$ monomials each appear with coefficient~$1$ in exactly one $f_j$ and $0$ in the other three: $(x_0x_3, x_0x_4, x_2x_3, x_2x_4)$ on $\mathrm{orbit2}$; $(x_0x_4, x_0x_5, x_2x_4, x_2x_5)$ on $\mathrm{orbit3a},\mathrm{orbit5}$; and $(x_1x_5, x_0x_4, x_3x_5, x_2x_4)$ on $\mathrm{orbit3b},\mathrm{orbit4}$. Hence the $4 \times 5$ coefficient matrix $v$ has linearly independent rows, so $\ker(v)$ is $1$-dimensional, spanned by a vector $r = (r_0,\dots,r_4) \neq 0$, and $r_k = 0 \implies e_k \in \mathrm{rowspan}(v) \implies u_k w_k \in \affspan_F\{f_0,f_1,f_2,f_3\}$.
+
+On Orbits~$2, 3\mathrm{b}, 4, 5$, if $r_k = 0$ then Lemma~\ref{lem:hessian}(2) (\code{orbit\_no\_rank2}) forces $u_k w_k = 0$, leaving $\le 4$ nonzero products spanning the $4$-dimensional target space; hence every surviving $u_i w_i$ would lie in $\affspan_F\{f_0,f_1,f_2,f_3\}$ and vanish by \code{orbit\_no\_rank2}, impossible. Thus $K_{\mathrm{nz}} := \{k : r_k \neq 0\} = \{0,\dots,4\}$. On Orbit~$3\mathrm{a}$, if two indices $k_1 \neq k_2$ satisfied $r_{k_1} = r_{k_2} = 0$, then Lemma~\ref{lem:hessian}(2) (\code{orbit3a\_unique\_rank2\_line}) puts both $u_{k_1}w_{k_1}, u_{k_2}w_{k_2} \in F \cdot f_1$ ($f_1 = x_0(x_5 - x_1)$). Evaluating at $x_0 = 0$ kills $f_1$, leaving three linearly independent restrictions $\{f_0|_{x_0=0} = x_1x_6,\; f_2|_{x_0=0} = x_2x_4 + x_3x_6,\; f_3|_{x_0=0} = x_2x_5\}$ spanned by the $\le 3$ remaining products $\{p_k|_{x_0=0} : k \notin \{k_1,k_2\}\}$; each $p_k|_{x_0=0}$ then lies in $\affspan_F\{f_0,f_2,f_3\}|_{x_0=0}$, where its $(2,3,4)\times(2,4,6)$ Hessian minor equals $\alpha_2^3$ (Lemma~\ref{lem:hessian}(2)), forcing $\alpha_2 = 0$ on all three products and excluding $f_2|_{x_0=0}$ from their span, contradiction. Hence on all five orbits $|K_{\mathrm{nz}}| \ge 4$ (with $K_{\mathrm{nz}} = \{0,\dots,4\}$ on $2, 3\mathrm{b}, 4, 5$, and any unique $k_0 \notin K_{\mathrm{nz}}$ on $3\mathrm{a}$ satisfying $u_{k_0}w_{k_0} \in F\cdot x_0(x_5 - x_1)$).
+
+Now split the $7$ coordinates into $A' \sqcup B'$, taking $A' = \{x_0,x_1,x_2\}$, $B' = \{x_3,x_4,x_5,x_6\}$ on Orbit~$2$ (\code{fin7Split34}, $|B'| = 4$) and $A' = \{x_0,x_1,x_2,x_3\}$, $B' = \{x_4,x_5,x_6\}$ on Orbits~$3\mathrm{a}, 3\mathrm{b}, 4, 5$ (\code{fin7Split43}, $|B'| = 3$). Decompose each linear form into its $A'$-part and $B'$-part: $u_k = u_{k,A} + u_{k,B}$ and $w_k = w_{k,A} + w_{k,B}$, so $u_k w_k = u_{k,A}w_{k,A} + u_{k,B}w_{k,B} + u_{k,A}w_{k,B} + u_{k,B}w_{k,A}$. On \emph{all five} orbits, substituting $A' \mapsto 0$ kills every output $f_0, f_1, f_2, f_3$ identically (none of the canonical polynomials in Section~2 contains a pure-$B'$ quadratic monomial). Projecting $f_j = \sum_{k=0}^4 v_{j,k} u_k w_k$ onto its pure-$B'$ homogeneous part (\code{setAZero}) gives $\sum_{k=0}^4 v_{j,k} u_{k,B} w_{k,B} = 0$ for every $j \in \{0,1,2,3\}$. Because $\ker(v) = F \cdot r$, there exists a quadratic form $Q_B \in F[B']_2$ such that
+\[
+  u_{k,B} w_{k,B} = r_k Q_B \qquad \text{for every } k \in \{0,1,2,3,4\}.
+\]
+We reach a contradiction in both cases (\code{c2\_five\_pureB\_dichotomy}):
+\begin{itemize}
+  \item \emph{Case A ($Q_B = 0$):} Here $u_{k,B} w_{k,B} = 0$ for all $k \in \{0,\dots,4\}$. Since $F[B']$ is an integral domain, for each $k$ either $u_{k,B} = 0$ or $w_{k,B} = 0$. Writing $\mathrm{dropPureA} : F[A',B'] \to F[A',B']$ for the $F$-linear projection dropping all pure-$A'$ monomials (sending $x_a x_{a'} \mapsto 0$ for $x_a, x_{a'} \in A'$ while preserving $(A',B')$-bilinear terms), each $\mathrm{dropPureA}(u_k w_k) = u_{k,A} w_{k,B} + u_{k,B} w_{k,A}$ collapses to a single rank-$\le 1$ bilinear product between $A'$ and $B'$ (\code{dropPureA\_of\_pureB\_zero}). Thus $(\mathrm{dropPureA}(f_0),\dots,\mathrm{dropPureA}(f_3))$ has bilinear rank $\le 5$:
+  \begin{itemize}
+    \item On \emph{Orbit~$2$}, $f_0,\dots,f_3$ already have zero pure-$A'$ parts, so $\mathrm{dropPureA}(f_j) = f_j$, directly contradicting Lemma~\ref{lem:c2_tools}(1) (\code{orbit2\_bilinear\_rank\_ge\_six}).
+    \item On \emph{Orbit~$5$}, $\mathrm{dropPureA}$ drops $-x_1(x_0+x_3)$ from $f_1$ and $-x_3(x_0+x_3)$ from $f_3$, leaving $(x_0x_4 + x_1x_6,\; x_0x_5 - x_1x_4,\; x_2x_4 + x_3x_6,\; x_2x_5 - x_3x_4)$. Applying the variable permutation $\sigma_{3\mathrm{a},5} = (0 \mapsto 4,\, 1 \mapsto 6,\, 2 \mapsto 5,\, 3 \mapsto 0,\, 4 \mapsto 2,\, 5 \mapsto 1,\, 6 \mapsto 3)$ (\code{perm3a5}) and output permutation $(0,2,1,3)$ identifies this $4$-tuple with $\mathrm{orbitPolys}\,F\,\mathrm{orbit2}$, contradicting Lemma~\ref{lem:c2_tools}(1).
+    \item On \emph{Orbit~$3\mathrm{a}$}, $\mathrm{dropPureA}$ cancels $-x_0 x_1$ and $-x_0 x_3$, and the same permutation $\sigma_{3\mathrm{a},5}$ with output permutation $(0,2,1,3)$ identifies $\mathrm{dropPureA}(\mathrm{orbit3a})$ with $\mathrm{orbitPolys}\,F\,\mathrm{orbit1}$. Similarly, on \emph{Orbits~$3\mathrm{b}$ and $4$}, $\mathrm{dropPureA}$ cancels $-x_0^2, -x_2 x_0$ (resp.\ $-x_0(x_0+x_3), -x_2(x_0+x_3)$), and the involutive variable permutation $\sigma_{3\mathrm{b},4} = (0 \mapsto 6,\, 1 \mapsto 4,\, 2 \mapsto 5,\, 3 \mapsto 3,\, 4 \mapsto 1,\, 5 \mapsto 2,\, 6 \mapsto 0)$ (\code{perm3b4}) with output permutation $(3,1,2,0)$ identifies $\mathrm{dropPureA}$ with $\mathrm{orbitPolys}\,F\,\mathrm{orbit1}$. In each of these three orbits we obtain a $5$-product expression for $\mathrm{orbit1}$, contradicting Theorem~\ref{thm:orbit1} (\code{false\_of\_orbit1\_rank5}).
+  \end{itemize}
+  \item \emph{Case B ($Q_B \neq 0$):} Applying Lemma~\ref{lem:c2_tools}(2) (\code{pure\_B\_ufd\_confinement}) to $W = B'$ ($|B'| \in \{3,4\} \ge 3$) and $I = K_{\mathrm{nz}}$ ($\neq \emptyset$) produces a nonzero vector $b \in F^{B'} \setminus \{0\}$ such that $u_{k,B}(b) = w_{k,B}(b) = 0$ for every $k \in K_{\mathrm{nz}}$. Let $\mathrm{ev}_b : F[A',B'] \to F[A']$ substitute $B' \mapsto b$, and extract the homogeneous degree-$1$ part $\homcomp_1(\mathrm{ev}_b(\cdot)) \in F[A']_1$. Because every $k \in K_{\mathrm{nz}}$ satisfies $\mathrm{ev}_b(u_k w_k) = u_{k,A} w_{k,A}$ (purely quadratic in $A'$), we have $\homcomp_1(\mathrm{ev}_b(u_k w_k)) = 0$:
+  \begin{itemize}
+    \item On \emph{Orbits~$2, 3\mathrm{b}, 4, 5$}, $K_{\mathrm{nz}} = \{0,1,2,3,4\}$ gives $\homcomp_1(\mathrm{ev}_b(f_j)) = 0$ for all $j \in \{0,1,2,3\}$. Directly evaluating $\mathrm{ev}_b$ gives: on Orbit~$2$, $\homcomp_1(\mathrm{ev}_b(f_0)) = b_3 x_0 + b_5 x_1 = 0$ and $\homcomp_1(\mathrm{ev}_b(f_1)) = b_4 x_0 + b_6 x_1 = 0$; on Orbits~$3\mathrm{b}$ and $4$, $\homcomp_1(\mathrm{ev}_b(f_0)) = b_5 x_1 = 0$ and $\homcomp_1(\mathrm{ev}_b(f_1)) = b_4 x_0 + b_6 x_1 = 0$; and on Orbit~$5$, $\homcomp_1(\mathrm{ev}_b(f_0)) = b_4 x_0 + b_6 x_1 = 0$ and $\homcomp_1(\mathrm{ev}_b(f_1)) = b_5 x_0 - b_4 x_1 = 0$. In each case every coordinate of $b \in F^{B'}$ vanishes, contradicting $b \neq 0$.
+    \item On \emph{Orbit~$3\mathrm{a}$}, any unique index $k_0 \notin K_{\mathrm{nz}}$ satisfies $u_{k_0} w_{k_0} = c \cdot x_0(x_5 - x_1)$ ($c \in F$), so $\homcomp_1(\mathrm{ev}_b(u_{k_0} w_{k_0})) = c b_5 x_0 \in F \cdot x_0$. Hence $\homcomp_1(\mathrm{ev}_b(f_j)) \in F \cdot x_0$ for all $j \in \{0,1,2,3\}$. Yet $\homcomp_1(\mathrm{ev}_b(f_0)) = b_4 x_0 + b_6 x_1$, $\homcomp_1(\mathrm{ev}_b(f_2)) = b_4 x_2 + b_6 x_3$, and $\homcomp_1(\mathrm{ev}_b(f_3)) = b_5 x_2$, so vanishing of the $x_1$- and $x_2$-coefficients forces $b_4 = b_5 = b_6 = 0$, again contradicting $b \neq 0$.
+  \end{itemize}
+\end{itemize}
+In every case $C_2(\mathrm{orbitPolys}\,F\,\mathrm{orb}) \ge 6$.
+\end{proof}
 
 \section{Characteristic-General Arbitrary-Depth Partial Homogenization}\label{sec:e13}
 
-To remove the $\mathrm{char}(F) = 0$ restriction in Spiizer's Lemma~E.13, we replace formal power-series logarithms and Newton identities by an algebraic polynomial substitution over $F[t, u]$:
+To remove the $\mathrm{char}(F) = 0$ restriction in Spiizer's Lemma~E.13, we replace formal power-series logarithms and Newton identities by a polynomial substitution $\psi_{\mathrm{hom}}$ with \emph{zero integer divisions}:
 
-\begin{lemma}[Direct Polynomial \texorpdfstring{$\psi$}{psi}-Factor Uniqueness (\texttt{direct\_psi\_factor\_uniqueness})]\label{lem:direct_psi}
-Let $F$ be \emph{any} field, $\ell_0 \in F[V]$ nonzero homogeneous of degree~$1$, and fix $v_1 \in F^V$ with $\ell_0(v_1) = 1$ and linear projection $\pi(z) = z - \ell_0(z) v_1$. Define the $F$-algebra homomorphism $\psi_{\mathrm{hom}} : F[V] \to (F[t])[u]$ via $X_v \mapsto t\,\pi_v + u\,v_{1,v}$ (more precisely, into $F[V_{\mathrm{ext}}][u]$ where $t$ scales $\pi(z)$). Suppose $P_1 = \prod_{j=1}^D (\ell_0 + a_j) + R_1$ and $P_2 = \prod_{j=1}^D (\ell_0 + b_j) + R_2$ satisfy $\deg(P_1 - P_2) \le 2$ with $\deg R_i \le D - m_0 - 1$ for $D - m_0 \ge 3$ and $\ell_0$ coprime to top homogeneous components of $\prod$. Extracting $\mathrm{coeff}_{t^{D - m_0}}(\psi_{\mathrm{hom}}(P_1 - P_2)) = 0$ yields equality of monic univariate polynomials in $u$, so \texttt{Polynomial.roots} forces the scalar multisets $\{a_j\}$ and $\{b_j\}$ to coincide with \emph{zero integer divisions}.
+\begin{lemma}[Direct Polynomial \texorpdfstring{$\psi$}{psi}-Factor Uniqueness (\code{direct\_psi\_factor\_uniqueness})]\label{lem:direct_psi}
+Let $F$ be \emph{any} field, $\ell_0 \in F[V]$ nonzero homogeneous of degree~$1$, and fix $v_1 \in F^V$ with $\ell_0(v_1) = 1$. Define the linear-projection endomorphism $\pi_{\ell_0} : F[V] \to F[V]$ by $\pi_{\ell_0}(X_a) = X_a - v_{1,a}\ell_0$, and over an extended variable set $V_{\mathrm{ext}} = \{u\} \sqcup V$ define the $F$-algebra homomorphism $\psi_{\mathrm{hom}} : F[V] \to F[V_{\mathrm{ext}}][t]$ by
+\[
+  \psi_{\mathrm{hom}}(X_a) \;=\; v_{1,a} u \,+\, \iota\bigl(\pi_{\ell_0}(X_a)\bigr)\, t \qquad (a \in V),
+\]
+where $\iota : F[V] \hookrightarrow F[V_{\mathrm{ext}}]$ is the inclusion. Suppose $P_1 = \bigl(\prod_{j=1}^{m_0} (\ell_0 + a_{1,j})\bigr) R_1$ and $P_2 = \bigl(\prod_{j=1}^{m_0} (\ell_0 + a_{2,j})\bigr) R_2$ satisfy $\deg(P_1 - P_2) \le 2$, $m_0 + 3 \le D$, $\deg R_i \le D - m_0$, common top part $\homcomp_{D - m_0}(R_1) = \homcomp_{D - m_0}(R_2)$, and $\ell_0 \nmid \homcomp_{D - m_0}(R_1)$. Then $\prod_{j=1}^{m_0} (\ell_0 + a_{1,j}) = \prod_{j=1}^{m_0} (\ell_0 + a_{2,j})$.
 \end{lemma}
 
-Together with \texttt{hessian2\_rank\_le\_of\_in\_span\_linear} (showing that quadratic forms in the span of products of $\le 3$ degree-$1$ homogeneous forms have $\rk\,H_2(q) \le 3$, contradicting \texttt{orbit\_has\_hessian\_rank4}), induction on non-redundant circuit depth $m = 5$ proves:
+\begin{proof}
+Observe first that for every homogeneous degree-$1$ form $\ell = \sum_a c_a X_a$, linearity gives $\pi_{\ell_0}(\ell) = \ell - \ell(v_1)\ell_0$, so $\pi_{\ell_0}(\ell_0) = 0$ and $\psi_{\mathrm{hom}}(\ell_0) = u$ (constant of $t$-degree~$0$). Moreover, in the quotient $F[V]/(\ell_0)$, $\pi_{\ell_0}(X_a) \equiv X_a$, so $\pi_{\ell_0}(p) = 0 \iff \ell_0 \mid p$ for every $p \in F[V]$ (\code{piHom\_eq\_zero\_iff\_dvd}). Next, by induction over variable powers and monomials $X^{\mathbf{e}}$, every polynomial $R \in F[V]$ with $\deg R \le k$ satisfies $\deg_t(\psi_{\mathrm{hom}}(R)) \le k$ and $\mathrm{coeff}_{t^k}(\psi_{\mathrm{hom}}(R)) = \iota(\pi_{\ell_0}(\homcomp_k(R)))$ (\code{psiHom\_natDegree\_le\_and\_coeff\_top}).
+
+Because $\deg(P_1 - P_2) \le 2 < 3 \le D - m_0$, we have $\deg_t(\psi_{\mathrm{hom}}(P_1 - P_2)) \le 2 < D - m_0$, and therefore $\mathrm{coeff}_{t^{D - m_0}}(\psi_{\mathrm{hom}}(P_1)) = \mathrm{coeff}_{t^{D - m_0}}(\psi_{\mathrm{hom}}(P_2))$. Since $\psi_{\mathrm{hom}}\bigl(\prod_{j=1}^{m_0} (\ell_0 + a_{i,j})\bigr) = \prod_{j=1}^{m_0} (u + a_{i,j})$ has $t$-degree~$0$,
+\[
+  \Bigl(\prod_{j=1}^{m_0} (u + a_{1,j})\Bigr)\,\iota\bigl(\pi_{\ell_0}(\homcomp_{D-m_0}(R_1))\bigr)
+  \;=\;
+  \Bigl(\prod_{j=1}^{m_0} (u + a_{2,j})\Bigr)\,\iota\bigl(\pi_{\ell_0}(\homcomp_{D-m_0}(R_2))\bigr)
+  \quad\text{in } F[V_{\mathrm{ext}}].
+\]
+Because $\homcomp_{D-m_0}(R_1) = \homcomp_{D-m_0}(R_2)$ is not divisible by $\ell_0$, $\iota(\pi_{\ell_0}(\homcomp_{D-m_0}(R_2))) \neq 0$ in the integral domain $F[V_{\mathrm{ext}}]$. Canceling that common nonzero factor and evaluating all $V$-variables at $0$ (mapping $u$ to the univariate indeterminate $X$ in $F[X]$) gives $\prod_{j=1}^{m_0} (X + a_{1,j}) = \prod_{j=1}^{m_0} (X + a_{2,j})$ in $F[X]$. Taking root multisets (\code{Polynomial.roots}) forces $\{-a_{1,j}\} = \{-a_{2,j}\}$ as multisets (hence $\{a_{1,j}\} = \{a_{2,j}\}$), and substituting $X \mapsto \ell_0$ gives $\prod_{j=1}^{m_0}(\ell_0 + a_{1,j}) = \prod_{j=1}^{m_0}(\ell_0 + a_{2,j})$.
+\end{proof}
+
+\begin{lemma}[Hessian Rank Bound for Three-Form Linear Spans]\label{lem:hessian_span3}
+Over \emph{every} field $F$, if $q \in F[X_0,\dots,X_6]$ lies in $\affspan_F\bigl(\{1, X_0,\dots,X_6\} \cup \{m_1 m_2 : m_1, m_2 \in \affspan_F\{b_0, b_1, b_2\}\}\bigr)$ for three homogeneous degree-$1$ forms $b_0, b_1, b_2$, then $\rk\,H_2(q) \le 3$, and hence every $4 \times 4$ minor of $H_2(q)$ vanishes identically (\code{hessian2\_rank\_le\_of\_in\_span\_linear}).
+\end{lemma}
+
+\begin{proof}
+Since $H_2$ vanishes on degree-$\le 1$ polynomials and is $F$-linear, writing $b_r = \sum_{i=0}^6 v_{r,i} X_i$ and expanding $q = (\text{affine}) + \sum_t c_t m_{t,1} m_{t,2}$ in the basis $\{b_0, b_1, b_2\}$ produces scalars $\lambda_{r,s} \in F$ such that $H_2(q) = \sum_{r,s=0}^2 \lambda_{r,s} (v_r v_s^{\mathsf{T}} + v_s v_r^{\mathsf{T}})$. Every column of $H_2(q)$ lies in $\affspan_F\{v_0, v_1, v_2\} \le F^7$ of dimension $\le 3$, so $\rk\,H_2(q) \le 3$ and all $4 \times 4$ submatrices are singular.
+\end{proof}
 
 \begin{theorem}[Arbitrary-Depth Lemma~E.13 over $\mathrm{char}(F) \neq 2$]\label{thm:e13}
-Over every field $F$ with $(2 : F) \neq 0$ and every $\mathrm{orb} \in \{\mathrm{orbit2}, \mathrm{orbit3b}, \mathrm{orbit4}, \mathrm{orbit5}\}$, every unbounded fan-in arithmetic circuit $C$ computing $\mathrm{orbitPolys}\,F\,\mathrm{orb}$ satisfies $6 \le C.\mathrm{productCount}$ (\texttt{lemma\_e13\_arbitrary\_depth}, \texttt{orbit\_e13\_c\_infty\_ge\_six}).
+Over every field $F$ with $(2 : F) \neq 0$ and every $\mathrm{orb} \in \{\mathrm{orbit2},\allowbreak \mathrm{orbit3b},\allowbreak \mathrm{orbit4},\allowbreak \mathrm{orbit5}\}$, every unbounded fan-in arithmetic circuit $C$ computing $\mathrm{orbitPolys}\,F\,\mathrm{orb}$ satisfies $6 \le C.\mathrm{productCount}$ (\code{lemma\_e13\_arbitrary\_depth}, \code{orbit\_e13\_c\_infty\_ge\_six}).
 \end{theorem}
+
+\begin{proof}
+Suppose $C.\mathrm{productCount} \le 5$. By Lemma~\ref{lem:e18}(1), obtain a non-redundant \code{CircuitSeq} $S = (q, \mathrm{factors})$ of length $m \le 5$ computing $(f_0,f_1,f_2,f_3) := \mathrm{orbitPolys}\,F\,\mathrm{orb}$ with $q_i \neq 0$, $\deg q_i \ge 2$, and every factor $u \in \mathrm{factors}(i)$ nonzero of degree strictly less than $\deg q_i$ (\code{nonred\_factor\_totalDegree\_lt}; else removing $0$-degree factors shows $q_i = c \cdot u$, contradicting non-redundancy). Moreover, if $\deg q_k \le 2$ then every factor of $q_k$ has degree~$\le 1$ and filtering the two degree-$1$ factors expresses $\homcomp_2(q_k) = \ell_k m_k$ as a rank-$\le 2$ product of homogeneous degree-$1$ forms; thus $\forall i < m,\, \deg q_i \le 2$ is impossible by padding with zeros to length~$5$ and applying Theorem~\ref{thm:c2}.
+
+Let $D := \max_{i < m} \deg q_i \ge 3$ be achieved at $i_{\mathrm{top}} < m$. Write $f_j = \mathrm{aff}_j + \sum_{k < m} v_{j,k} q_k$ ($\deg \mathrm{aff}_j \le 1$). Since $\{f_0,\dots,f_3\}$ are linearly independent and homogeneous of degree~$2$, extracting $\homcomp_2$ and testing $\sum_j c_j v_{j,\cdot} = 0$ forces $\homcomp_2(\sum_j c_j f_j) = 0 \implies c = 0$, so the rows of $v \in M_{4 \times m}(F)$ are linearly independent. If $m \le 4$, this forces $m = 4$ and $\mathrm{rowspan}(v) = F^4$, placing $e_{i_{\mathrm{top}}} \in \mathrm{rowspan}(v)$; yet taking $\homcomp_D$ in $f_j = \mathrm{aff}_j + \sum_k v_{j,k} q_k$ gives $\sum_k v_{j,k} \homcomp_D(q_k) = 0$ for all $j$, forcing $\homcomp_D(q_{i_{\mathrm{top}}}) = 0$, contradicting $\deg q_{i_{\mathrm{top}}} = D$.
+
+Hence $m = 5$. By rank-$4$ nullity of $v \in M_{4\times 5}(F)$ (\code{fin5\_kernel\_rank\_four\_fact}), $\ker(v)$ is spanned by $r \in F^5$ with $r_{i_{\mathrm{top}}} = 1$ and $\homcomp_D(q_k) = r_k \homcomp_D(q_{i_{\mathrm{top}}})$ for all $k < 5$. We claim $r_k \neq 0$ for every $k < 5$: if $r_k = 0$ then $e_k \in \mathrm{rowspan}(v)$, so $q_k = \sum_{j=0}^3 d_j f_j - \sum_{j=0}^3 d_j \mathrm{aff}_j$ has $\deg q_k \le 2$ and lies in $\affspan_F(\text{affine} \cup \{f_0,\dots,f_3\})$; non-redundancy then forces $\homcomp_2(q_k) = \homcomp_1(c u_1)\homcomp_1(u_2)$ to be a rank-$\le 2$ combination of $\{f_0,\dots,f_3\}$, so \code{orbit\_no\_rank2} (Lemma~\ref{lem:hessian}(2)) annihilates $\sum_j d_j f_j$, leaving $q_k$ affine and contradicting non-redundancy (\code{gate\_not\_in\_span\_T\_of\_deg\_le\_two}). Because $r_k \neq 0$ for all $k$, $\mathrm{rowspan}(v) = \{w : \sum_k r_k w_k = 0\}$ has dimension~$4$, so $e_k - r_k e_{i_{\mathrm{top}}} \in \mathrm{rowspan}(v)$ gives $\homcomp_d(q_k) = r_k \homcomp_d(q_{i_{\mathrm{top}}})$ for \emph{all} $d \ge 3$ and \emph{all} $k < 5$. Define normalized polynomials $P_k := r_k^{-1} q_k$: then $\deg(P_k - P_0) \le 2$, every gate satisfies $\deg q_k = D$, and $\affspan_F\{f_0,\dots,f_3\} = \affspan_F\{\homcomp_2(P_a - P_0) : a \in \{1,2,3,4\}\}$ has dimension~$4$.
+
+Next check that every factor $u \in \mathrm{factors}(k)$ ($k < 5$) satisfies $\deg u \le 1$: for $k = 0$ this is automatic; inductively, writing $u = \mathrm{aff}_u + \beta P_0 + \sum_j b_j r_j (P_j - P_0)$ ($b_j = 0$ for $j \ge k$), if $\beta \neq 0$ then $\deg u = D$, forcing $q_k = c u$ (non-redundant contradiction), whereas if $\beta = 0$ then $\deg u \le 2$; if $\deg u = 2$ then $\homcomp_2(u)$ lies in $\affspan_F\{f_0,\dots,f_3\}$ while dividing $\homcomp_D(q_k) \propto \homcomp_D(q_0)$ (a product of degree-$1$ primes from gate~$0$), forcing $\homcomp_2(u)$ to factor as two linear forms and hence vanish by \code{orbit\_no\_rank2}. Let $L_k$ be the list of degree-$1$ factors in $\mathrm{factors}(k)$, so $P_k = c_k \prod L_k$ ($c_k \neq 0$), and put $M_0 := [\homcomp_1(u) : u \in L_0]$ and $S_0 := \affspan_F(M_0)$. By prime division into $M_0.\mathrm{prod}$ and non-redundancy, every $\homcomp_1(u)$ ($u \in \mathrm{factors}(k)$) lies in $S_0$. If $\dim_F S_0 \le 3$, then every $f_r \in \affspan_F\{\homcomp_2(q_k)\}$ lies in the quadratic span of three homogeneous degree-$1$ forms spanning $S_0$, contradicting Lemma~\ref{lem:hessian}(3) and Lemma~\ref{lem:hessian_span3}; thus $\dim_F S_0 \ge 4$.
+
+Finally, group the elements of $M_0$ into associate classes $[g]$ (scalar multiples $F^\times \cdot g$). For each class rep~$g$ of multiplicity $m_0$ in $M_0$, deleting its $m_0$ members from $L_0$ leaves $D - m_0$ factors; if $m_0 \ge D - 2$ then $\dim_F S_0 \le 1 + (D - m_0) \le 3$, impossible, so $m_0 + 3 \le D$. Because $\homcomp_D(P_k) = \homcomp_D(P_0)$ and $\deg(P_k - P_0) \le 2$, prime factorization shows each class $[g]$ appears with the same multiplicity $m_0$ in every $L_k$, so grouping factors yields $P_k = \bigl(\prod_{j=1}^{m_0}(g + a_{k,j})\bigr) R_k$ and $P_0 = \bigl(\prod_{j=1}^{m_0}(g + a_{0,j})\bigr) R_0$ with $\homcomp_{D-m_0}(R_k) = \homcomp_{D-m_0}(R_0)$ coprime to $g$. Lemma~\ref{lem:direct_psi} equates the $[g]$-subproducts across all $k < 5$ and all classes $[g]$; multiplying all class subproducts and matching top coefficients forces $P_k = P_0$ for every $k < 5$. Hence $\homcomp_2(P_a - P_0) = 0$ for all $a \in \{1,2,3,4\}$, giving $\dim \affspan_F\{f_0,\dots,f_3\} = 0 \neq 4$, a contradiction.
+\end{proof}
 
 \section{Closing Orbit~3a via Singular-Line Partial Homogenization}\label{sec:orbit3a}
 
-On Orbit~$3\mathrm{a}$ ($a_{11} + b_{22} = 0$), applying the invertible linear coordinate equivalence
+On Orbit~$3\mathrm{a}$ ($a_{11} + b_{22} = 0$), introduce the invertible linear coordinate change
 \[
-  x = a_{11}, \quad y = b_{12} - a_{12}, \quad z' = (a_{12}, a_{21}, a_{22}, b_{11}, b_{21})
+  (x, y, z'_0, z'_1, z'_2, z'_3, z'_4)
+  \;:=\;
+  (a_{11},\, b_{12} - a_{12},\, a_{12},\, a_{21},\, a_{22},\, b_{11},\, b_{21})
 \]
-transforms $c_{12} = x y$ into a pure product while keeping $c_{21} = a_{21}b_{11} + a_{22}b_{21}$ completely independent of $(x, y, a_{12})$ (so $\rk\,H_2(c_{21}|_{x=y=0}) = 4$ and $\rk\,H_2(c_{21} - \alpha x y) \ge 4$ for all $\alpha \in F$). Suppose toward a contradiction that a non-redundant sequence $S'$ of length $m' \le 5$ computes Orbit~$3\mathrm{a}$ over $(2 : F) \neq 0$.
+(with inverse $b_{12} = y + z'_0$). In these coordinates, $\mathrm{orbitPolys}\,F\,\mathrm{orbit3a}$ becomes $(T_0, T_1, T_2, T_3)$, where
+\[
+  T_0 = x z'_3 + z'_0 z'_4, \qquad
+  T_1 = x y, \qquad
+  T_2 = z'_1 z'_3 + z'_2 z'_4, \qquad
+  T_3 = z'_1(y + z'_0) - z'_2 x.
+\]
+Let $\mathrm{evalXY0} : F[x, y, z'_0,\dots,z'_4] \to F[z'_0,\dots,z'_4]$ be the specialization setting $x = y = 0$.
 
-Cases $m' \le 4$ reduce trivially by degree/rank to Theorem~\ref{thm:c2}. Assume $m' = 5$, and let $D = \max_{k < 5} \deg(q_k)$ be the maximum product degree (so $D \ge 3$ by Theorem~\ref{thm:c2}), with common top degree-$D$ component $\Pi = \homcomp_D(q_k)/r_k$ on all degree-$D$ active gates ($r_k \neq 0$):
-\begin{itemize}
-  \item \textbf{Case $xy \nmid \Pi$ (\texttt{xy\_not\_dvd\_contradiction}):} Every non-constant factor of every top-degree gate must be Type-1 (degree~$1$), allowing direct application of Lemma~\ref{lem:direct_psi} to cancel top-degree factors down to $\deg \le 2$, contradicting $4$-dimensional rank-$4$ target span.
-  \item \textbf{Case $xy \mid \Pi$ (\texttt{orbit3a\_five\_xy\_dvd\_close}):} Any degree-$2$ factor of a top-degree gate has top homogeneous component proportional to $xy$ (since $F\cdot xy$ is the unique rank-$\le 2$ line by \texttt{orbit3a\_unique\_rank2\_line}). Write $M_{\mathrm{other}}$ for the multiset of homogeneous degree-$1$ factors prime to $x$ and $y$, and classify pairs modulo $(x, y)$:
-  \begin{enumerate}
-    \item $D = 3$: only $(xy + L + d)(\ell_0 + c)$ exists; comparing top homogeneous parts fixes $\ell_0 + c$ and traps all differences in $\affspan_F\{xy, \ell_0 M_1, \dots\}$, contradiction.
-    \item $D = 4$: all $(3,1)$, $(2,2)$, $M_{\mathrm{other}} = 1$, and $M_{\mathrm{other}} = 2$ splits collapse via explicit degree-$(3,2)$ coefficient extraction and polarizing $(L_1 L_2)$ using $(2 : F) \neq 0$ (\texttt{orbit3a\_five\_xy\_dvd\_d4}).
-    \item $D \ge 5$ with $M_{\mathrm{other}} \ge 1$: UFD cancellation of prime linear factors (\texttt{d5\_m\_other\_ge3\_eq}, including the single equivalence class $M_{xy}=2$ via $\homcomp_{D-1},\homcomp_{D-2}$), $M_{\mathrm{other}}=2$, and $M_{\mathrm{other}}=1$ all confine pairwise differences $P_k - P_{i_{\mathrm{top}}}$ into rank-$\le 3$ spaces modulo $xy$.
-    \item $D \ge 5$ with $M_{\mathrm{other}} = 0$ (\texttt{d5\_m\_other\_0\_weighted}): Assigning weights $w(x) = w(y) = 1$ and $w(z'_j) = 2$, every factor $(x y + \bar{L}_r + \lambda_r x + \mu_r y + c_r)$ (with $\bar{L}_r$ depending only on $z'$) is weight-homogeneous of top weight~$2$, and any excess $u_{\mathrm{ex}} + \alpha_k$ has weight~$1$. Since $\deg(P_k - P_{i_{\mathrm{top}}}) \le 2$ implies $P_k$ and $P_{i_{\mathrm{top}}}$ agree on total degree $\ge 3$, extracting \texttt{Polynomial.roots} fixes $\{\bar{L}_r\}$ up to permutation. Restricting the weight-$2$ terms to $x = y = 0$ (\texttt{evalXY0}) traps all resulting quadratic differences inside a $\le 3$-rank subspace (at most $\bar{L}_1 \bar{L}_2$ or $\le 3$ pairwise sums), contradicting $\rk\,H_2(c_{21}|_{x=y=0}) = 4$.
-  \end{enumerate}
-\end{itemize}
+\begin{lemma}[Orbit~3a Coordinate Geometry and Rank-$4$ Section]\label{lem:o3a_rank4}
+Over every field $F$ with $(2 : F) \neq 0$:
+\begin{enumerate}
+  \item $\{T_0, T_1, T_2, T_3\}$ are $F$-linearly independent, every rank-$\le 2$ quadratic $\ell_1 \ell_2 \in \affspan_F\{T_0,\allowbreak T_1,\allowbreak T_2,\allowbreak T_3\}$ lies in $F \cdot x y$ (\code{orbit3aCoord\_unique\_rank2\_line}), and $C_2(T_0,\allowbreak T_1,\allowbreak T_2,\allowbreak T_3) \ge 6$ (\code{orbit3aCoord\_c2\_ge\_six}).
+  \item For every $\alpha \in F$, the $(z'_1, z'_3, z'_2, z'_4)$ $4\times 4$ minor of $H_2(T_2 - \alpha x y)$ equals $+1$. Likewise $\mathrm{evalXY0}(T_2) = z'_1 z'_3 + z'_2 z'_4$ has $(z'_1, z'_3, z'_2, z'_4)$ $4 \times 4$ minor $+1$. Hence neither $T_2 - \alpha x y$ (for any $\alpha$) nor $\mathrm{evalXY0}(T_2)$ can lie in $\affspan_F(\text{affine} \cup \allowbreak \{m_1 m_2 : m_1,\allowbreak m_2 \in S_3\})$ for any $3$-dimensional homogeneous degree-$1$ subspace $S_3$ (\code{orbit3a\_T2\_not\_in\_xy\_plus\_span3}, \code{orbit3a\_evalXY0\_T2\_not\_in\_span3}).
+\end{enumerate}
+\end{lemma}
 
-\begin{theorem}[Orbit~3a Lower Bound and Strassen Upper Bound]\label{thm:orbit3a}
-Over every field $F$ with $(2 : F) \neq 0$, $\Cinf(\mathrm{Orbit}~3\mathrm{a}) \ge 6$ (\texttt{orbit3a\_unbounded\_fanin\_lb}). Together with Strassen's explicit $7$-product circuit over every $[ \mathrm{Field}\,F ]$ (\texttt{m2\_strassen\_upper\_bound}), Theorems~\ref{thm:main_char_ne2}, \ref{cor:char_zero}, and \ref{thm:orbits} follow via Lemma~\ref{lem:e18} and Proposition~\ref{prop:six_orbits}.
+\begin{proof}
+Part~(1) follows by transporting Lemma~\ref{lem:hessian}(2) and Theorem~\ref{thm:c2} along the homogeneous degree-$1$ coordinate equivalence \code{orbit3aCoordEquiv}. For~(2), $T_2 = z'_1 z'_3 + z'_2 z'_4$ does not involve $x$ or $y$, so its $(z'_1, z'_3, z'_2, z'_4)$ $4 \times 4$ Hessian minor equals $\det(\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix} \oplus \begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}) = 1$ unaffected by subtracting $\alpha x y$ or applying $\mathrm{evalXY0}$; Lemma~\ref{lem:hessian_span3} therefore rules out containment in any $3$-form quadratic span (over any $F$).
+\end{proof}
+
+\begin{theorem}[Orbit~3a Lower Bound]\label{thm:orbit3a}
+Over every field $F$ with $(2 : F) \neq 0$, every unbounded fan-in arithmetic circuit $C$ computing $\mathrm{orbitPolys}\,F\,\mathrm{orbit3a}$ satisfies $6 \le C.\mathrm{productCount}$ (\code{orbit3a\_unbounded\_fanin\_lb}).
 \end{theorem}
+
+\begin{proof}
+Transforming $C$ into the coordinates $(x, y, z')$ via Lemma~\ref{lem:e18}(1) and assuming $m \le 5$ yields a non-redundant sequence $S = (q, \mathrm{factors})$ of length $m \le 5$ computing $(T_0, T_1, T_2, T_3)$. If $\forall i,\, \deg q_i \le 2$ or $m \le 4$, the same degree/rank argument as in Theorem~\ref{thm:e13} applies Lemma~\ref{lem:o3a_rank4}(1) (\code{orbit3aCoord\_c2\_ge\_six}) to yield a contradiction (\code{orbit3a\_subcase\_m\_le\_4}). Hence $m = 5$ and $D := \max_{k < 5} \deg q_k \ge 3$ attained at $i_{\mathrm{top}}$. By rank-$4$ linear independence of $v \in M_{4 \times 5}(F)$ in $T_j = \mathrm{aff}_j + \sum_{k < 5} v_{j,k} q_k$, $\ker(v)$ is spanned by $r = (r_0,\dots,r_4)$ with $r_{i_{\mathrm{top}}} = 1$ and $\homcomp_D(q_k) = r_k \homcomp_D(q_{i_{\mathrm{top}}})$.
+
+Set $K_{\mathrm{top}} := \{k < 5 : r_k \neq 0\}$. Unlike Theorem~\ref{thm:e13}, an index $k_0$ can satisfy $r_{k_0} = 0$, which forces $q_{k_0} \in \affspan_F(\text{affine} \cup \{T_0,T_1,T_2,T_3\})$ ($\deg q_{k_0} = 2$) and thus $\homcomp_2(q_{k_0}) \in F^\times \cdot xy$ by Lemma~\ref{lem:o3a_rank4}(1). However, as in Theorem~\ref{thm:c2}, two distinct indices $k_1 \neq k_2$ with $r_{k_1} = r_{k_2} = 0$ would leave $\{T_0|_{x=0}, T_2|_{x=0}, T_3|_{x=0}\}$ in a $\le 3$-gate span where the $(z'_1, z'_2, z'_3, z'_4)$ minor forces $\alpha_2 = 0$, impossible. Hence $|K_{\mathrm{top}}| \in \{4, 5\}$, and normalizing $P_k := r_k^{-1} q_k$ ($k \in K_{\mathrm{top}}$) yields $\homcomp_d(P_k) = \homcomp_d(q_{i_{\mathrm{top}}})$ for all $d \ge 3$ (\code{orbit3a\_five\_rank4\_setup}), $\deg(P_k - P_{i_{\mathrm{top}}}) \le 2$, and $T_2 - \alpha_2 x y \in \affspan_F\{\homcomp_2(P_k - P_{i_{\mathrm{top}}}) : k \in K_{\mathrm{top}}\}$ for some $\alpha_2 \in F$. Furthermore, when $|K_{\mathrm{top}}| = 5$ ($\forall k,\, r_k \neq 0$), gates $0$ and $1$ can only have degree-$\le 1$ factors (else a degree-$2$ factor of gate~$1$ would depend on gate~$0$ of degree~$D \ge 3$). Inductively for every $k \in K_{\mathrm{top}}$, every factor $u \in \mathrm{factors}(k)$ has $\deg u \le 2$, and $\deg u = 2 \implies \homcomp_2(u) \in F^\times \cdot xy$ (since $\homcomp_2(u)$ lies in $\affspan_F\{T_0,\dots,T_3\}$ and divides $\homcomp_D(q_k)$). Write $\homcomp_D(q_{i_{\mathrm{top}}}) = c_{\mathrm{top}} \prod M_0$ as a product of homogeneous linear primes ($M_0$).
+
+\emph{Case $xy \nmid \homcomp_D(q_{i_{\mathrm{top}}})$ (\code{xy\_not\_dvd\_contradiction}):} No factor of any $k \in K_{\mathrm{top}}$ can have degree~$2$, so all factors have degree~$\le 1$. Lemma~\ref{lem:o3a_rank4}(2) together with Lemma~\ref{lem:hessian_span3} forces $\dim_F \affspan_F(M_0) \ge 4$, and applying Lemma~\ref{lem:direct_psi} class-by-class forces $P_k = P_{i_{\mathrm{top}}}$ for all $k \in K_{\mathrm{top}}$, implying $T_2 - \alpha_2 x y = 0$, contradicting Lemma~\ref{lem:o3a_rank4}(2).
+
+\emph{Case $xy \mid \homcomp_D(q_{i_{\mathrm{top}}})$ (\code{orbit3a\_five\_xy\_dvd\_close}):} Write $\homcomp_D(q_{i_{\mathrm{top}}}) = c_{\mathrm{top}} x^{v_x} y^{v_y} \allowbreak\prod M_{\mathrm{other}}$ ($v_x, v_y \ge 1$) where $M_{\mathrm{other}}$ collects the factors in $M_0$ coprime to $x$ and $y$. Using \code{orbit3a\_five\_decomp\_pack}, each $P_k$ ($k \in K_{\mathrm{top}}$) factors as
+\[
+  P_k \;=\; c_k \Bigl(\prod_{p \in \mathrm{ps}_k} (xy + p_1 + p_2)\Bigr)
+    \Bigl(\prod_{\gamma \in \mathrm{ex}_k} (u_{\mathrm{ex}} + \gamma)\Bigr)
+    \Bigl(\prod_{q \in \mathrm{os}_k} (q_1 + q_2)\Bigr),
+\]
+where $|\mathrm{ps}_k| = \min(v_x, v_y)$, $|\mathrm{ex}_k| = |v_x - v_y|$ ($u_{\mathrm{ex}} \in \{x, y\}$), and $q_1 \in M_{\mathrm{other}}$ (each $p \in \mathrm{ps}_k$ comes from either a degree-$2$ factor or a paired $(x + \alpha)(y + \beta)$ factor; when $|K_{\mathrm{top}}| = 5$ and $k \in \{0,1\}$, $\mathrm{evalXY0}(p_1) = 0$). We refute all subcases by $(D, |M_{\mathrm{other}}|)$:
+\begin{enumerate}
+  \item $D = 3$ (\code{orbit3a\_five\_xy\_dvd\_d3}): Since $v_x, v_y \ge 1$ and $v_x + v_y + |M_{\mathrm{other}}| = 3$, we have $s = \min(v_x, v_y) = 1$ and $e + |M_{\mathrm{other}}| = 1$. In both cases ($|M_{\mathrm{other}}| = 1$ with prime factor $\ell_0$, where \code{orbit3a\_five\_hone\_os} absorbs $c_{o,k}$ into $\ell_0 + a_k$, or $|M_{\mathrm{other}}| = 0$ with $e = 1$ and excess coordinate $u_{\mathrm{ex}} \in \{x,y\}$), setting $u \in \{\ell_0, u_{\mathrm{ex}}\}$ puts $P_k = c_{\mathrm{base}}(xy + L_k + d_k)(u + a_k)$. Comparing $\homcomp_2(P_k - P_{i_{\mathrm{top}}}) = c_{\mathrm{base}}\bigl((a_k - a_{i_{\mathrm{top}}})xy + (L_k - L_{i_{\mathrm{top}}})u\bigr)$ (\code{orbit3a\_d3\_close}) traps $T_2 - \beta xy = M u$ for some linear form $M$ (\code{orbit3a\_T2\_not\_xy\_plus\_mul\_line}), lying in the $3$-form span of $\{M, u, 0\}$ and contradicting Lemma~\ref{lem:o3a_rank4}(2) (equivalently Lemma~\ref{lem:hessian_span3}).
+  \item $D = 4$ (\code{orbit3a\_five\_xy\_dvd\_d4}):
+  \begin{itemize}
+    \item If $|M_{\mathrm{other}}| = 2$ ($\Pi \propto xy\,\ell_1\ell_2$, $s=1, e=0$), matching associated linear factors (\code{two\_elem\_assoc\_match}) gives $P_k = c_{\mathrm{base}}\allowbreak(xy + L_k + d_k)\allowbreak(\ell_1 + a_k)\allowbreak(\ell_2 + b_k)$. Then $\deg(P_k - P_{i_{\mathrm{top}}}) \le 2$ (\code{d4\_m\_other\_2\_diff}) traps $\homcomp_2(P_k - P_{i_{\mathrm{top}}}) \in \affspan_F\{xy,\, \ell_1\ell_2\}$ (\code{orbit3a\_T2\_not\_xy\_plus\_pair}), forcing $T_2 - \beta xy \in F \cdot \ell_1\ell_2$ (a $2$-form span), contradicting Lemma~\ref{lem:o3a_rank4}(2).
+    \item If $|M_{\mathrm{other}}| = 1$ ($\Pi \propto xy\,u_{\mathrm{ex}}\,\ell_0$, $s=1, e=1$), absorbing $c_{o,k}$ yields $P_k = c_{\mathrm{base}}\allowbreak(xy + L_k + d_k)\allowbreak(u_{\mathrm{ex}} + \alpha_k)\allowbreak(\ell_0 + a_k)$. From $\deg(P_k - P_{i_{\mathrm{top}}}) \le 2$, \code{d4\_m\_other\_1\_diff} forces $\homcomp_2(P_k - P_{i_{\mathrm{top}}}) = M_k \ell_0$ for a linear form $M_k$, placing $T_2 - \alpha_2 xy = M \ell_0$ (\code{orbit3a\_T2\_not\_xy\_plus\_mul\_line}), contradiction.
+    \item If $|M_{\mathrm{other}}| = 0$, either $s=1, e=2$ so $(v_x, v_y) \in \{(3,1), (1,3)\}$ (\code{orbit3a\_d4\_31\_close}), where $P_k = c_{\mathrm{base}}\allowbreak(xy + L_k + d_k)\allowbreak(u_{\mathrm{ex}} + \alpha_k)\allowbreak(u_{\mathrm{ex}} + \beta_k)$ satisfies $\mathrm{evalXY0}(\homcomp_2(P_k)) = 0$ (since $x=y=0$ kills $u_{\mathrm{ex}}$ and $xy$, leaving degree $\le 1$ in $z'$), contradicting $\mathrm{evalXY0}(T_2) = T_2 \neq 0$; or $s=2, e=0$ so $(v_x, v_y) = (2,2)$ (\code{orbit3a\_d4\_22\_close}), where $P_k = c_{\mathrm{base}}\allowbreak(xy + L_{k,1} + d_{k,1})\allowbreak(xy + L_{k,2} + d_{k,2})$.
+
+    Note first that $|K_{\mathrm{top}}| \le 4$ would give $|\{k \neq i_{\mathrm{top}} : r_k \neq 0\}| \le 3$, whereas $\{f_0, f_1, f_2, f_3\} \bmod (F \cdot xy)$ has dimension~$4$, contradicting its containment in $F \cdot xy + \affspan_F\{\homcomp_2(P_k - P_{i_{\mathrm{top}}}) : k \in K_{\mathrm{top}}\}$; thus $|K_{\mathrm{top}}| = 5$. Comparing $\homcomp_3(P_k - P_{i_{\mathrm{top}}}) = 0$ fixes $L_{k,1} + L_{k,2} = S_L$ independent of $k$. Over $\mathrm{char}(F) \neq 2$, write $L_{k,1} = \frac{1}{2}S_L + \delta_k$ and $L_{k,2} = \frac{1}{2}S_L - \delta_k$, so $\mathrm{evalXY0}(\homcomp_2(P_k - P_{i_{\mathrm{top}}})) = c_{\mathrm{base}}(\overline{\delta_{i_{\mathrm{top}}}}^2 - \overline{\delta_k}^2)$ with $\overline{\delta_k} := \mathrm{evalXY0}(\delta_k) \in F[z']_1$. Because $|K_{\mathrm{top}}| = 5$ enforces $\mathrm{evalXY0}(L_{k,i}) = 0$ for $k \in \{0,1\}$, we have $\overline{\delta_0} = \overline{\delta_1} = 0$, so every $\mathrm{evalXY0}(\homcomp_2(P_k - P_{i_{\mathrm{top}}}))$ lies in $\mathrm{Sym}^2(\affspan_F\{\overline{\delta_2},\allowbreak \overline{\delta_3},\allowbreak \overline{\delta_4}\})$ ($\le 3$ linear forms), contradicting Lemma~\ref{lem:o3a_rank4}(2) on $\mathrm{evalXY0}(T_2)$.
+  \end{itemize}
+  \item $D \ge 5$ with $|M_{\mathrm{other}}| \ge 1$ (\code{d5\_m\_other\_1\_diff}, \code{d5\_m\_other\_2\_diff}, \code{d5\_m\_other\_ge3\_eq}, \code{d5\_m\_xy\_2\_one\_class\_diff}): Write
+  \[
+    R_k \;:=\; c_{\mathrm{base}}\Bigl(\prod_{i=1}^s (xy + L_{k,i} + d_{k,i})\Bigr)\Bigl(\prod_{m=1}^e (u_{\mathrm{ex}} + \gamma_{k,m})\Bigr),
+  \]
+  so $\deg R_k \le D - |M_{\mathrm{other}}|$ with leading term $\homcomp_{D - |M_{\mathrm{other}}|}(R_k) = c_{\mathrm{base}} x^{v_x} y^{v_y}$, which is coprime to every prime factor of $M_{\mathrm{other}}$:
+  \begin{itemize}
+    \item If $|M_{\mathrm{other}}| = 1$ ($\Pi \propto \ell_0 x^{v_x} y^{v_y}$), $P_k = (\ell_0 + a_k)R_k$ with $\deg R_k = D - 1 \ge 4$; $\deg(P_k - P_{i_{\mathrm{top}}}) \le 2$ (\code{d5\_m\_other\_1\_diff}) forces $\homcomp_2(P_k - P_{i_{\mathrm{top}}}) = M_k \ell_0$ (\code{orbit3a\_T2\_not\_xy\_plus\_mul\_line}), contradicting Lemma~\ref{lem:o3a_rank4}(2).
+    \item If $|M_{\mathrm{other}}| = 2$ ($\Pi \propto \ell_1\ell_2 x^{v_x} y^{v_y}$), \code{two\_elem\_assoc\_match} yields $P_k = (\ell_1 + a_k)\allowbreak(\ell_2 + b_k)R_k$ with $\deg R_k = D - 2 \ge 3$; $\deg(P_k - P_{i_{\mathrm{top}}}) \le 2$ (\code{d5\_m\_other\_2\_diff}) traps $\homcomp_2(P_k - P_{i_{\mathrm{top}}}) \in \affspan_F\{xy,\, \ell_1\ell_2\}$ (\code{orbit3a\_T2\_not\_xy\_plus\_pair}), again contradicting Lemma~\ref{lem:o3a_rank4}(2).
+    \item If $|M_{\mathrm{other}}| \ge 3$, write $P_k = \bigl(\prod B_k\bigr) R_k$ where $B_k$ scales one factor by $c_{o,k}$ so its linear-part product equals $\prod M_{\mathrm{other}}$. Whenever either $|M_{\mathrm{other}}| + 3 \le D$ or $M_{\mathrm{other}}$ contains two non-associated prime factors, \code{d5\_m\_other\_ge3\_eq} forces $P_k = P_{i_{\mathrm{top}}}$ identically for all $k \in K_{\mathrm{top}}$, collapsing $\homcomp_2(P_k - P_{i_{\mathrm{top}}})$ to~$0$. Otherwise $|M_{\mathrm{other}}| = D - 2$ ($v_x = v_y = 1$, $s=1, e=0$) and every factor of $M_{\mathrm{other}}$ is associated to a single linear form $g \not\sim x,y$, so $P_k = c_{\mathrm{all}}(xy + L_k + d_k)\prod_{i=1}^{D-2}(g + a_{k,i})$ with $D - 2 \ge 3$; here \code{d5\_m\_xy\_2\_one\_class\_diff} proves $\homcomp_2(P_k - P_{i_{\mathrm{top}}}) \in F \cdot xy$, placing $T_2 \in F \cdot xy$, impossible.
+  \end{itemize}
+  \item $D \ge 5$ with $|M_{\mathrm{other}}| = 0$ (\code{d5\_m\_other\_0\_weighted} --- singular-line partial homogenization): Assign weights $w(x) = w(y) = 1$ and $w(z'_j) = 2$ ($j = 0,\dots,4$). Decomposing each $L_{k,i} = \overline{L}_{k,i} + \lambda_{k,i} x + \mu_{k,i} y$ ($\overline{L}_{k,i} := \mathrm{evalXY0}(L_{k,i}) \in F[z']_1$), every factor $xy + L_{k,i} + d_{k,i}$ has weighted top component $xy + \overline{L}_{k,i}$ of weight~$2$ (since $w(xy) = w(z'_j) = 2 > w(x),w(y) = 1 > 0$), while each excess factor $u_{\mathrm{ex}} + \gamma_{k,m}$ has weighted top component $u_{\mathrm{ex}}$ of weight~$1$. Because every polynomial of total degree $\le 2$ has weighted degree $\le 4$ (attained on $F[z']_2$) while the total weight of $P_k$ is $2s + e = D \ge 5$, the weight-$D$ component $c_{\mathrm{base}} u_{\mathrm{ex}}^e \prod_{i=1}^s (xy + \overline{L}_{k,i})$ agrees identically across all $k \in K_{\mathrm{top}}$. Treating $T = xy$ as a univariate indeterminate over the UFD $F[z']$ (\code{list\_X\_add\_C\_prod\_roots}) fixes the unordered multiset $\{\overline{L}_{k,1},\dots,\overline{L}_{k,s}\} = \{\overline{L}_1,\dots,\overline{L}_s\}$ independent of $k$. Setting $x = y = 0$ ($\mathrm{evalXY0}$) maps $P_k$ to $\overline{P}_k := c_k'' \prod_{\overline{L}_i \neq 0} (\overline{L}_i + d_{k,i}) \in F[z']$ (with $c_k'' := c_{\mathrm{base}}\bigl(\prod_{m=1}^e \gamma_{k,m}\bigr)\bigl(\prod_{\overline{L}_i = 0} d_{k,i}\bigr)$). Let $S_L := \affspan_F\{\overline{L}_1,\dots,\overline{L}_s\} \le F[z']_1$:
+  \begin{itemize}
+    \item If $\dim_F S_L \le 3$, then every $\mathrm{evalXY0}(\homcomp_2(P_k - P_{i_{\mathrm{top}}})) = \homcomp_2(\overline{P}_k - \overline{P}_{i_{\mathrm{top}}})$ lies in $\mathrm{Sym}^2(S_L)$, placing $\mathrm{evalXY0}(T_2) = T_2$ in a $\le 3$-form quadratic span and contradicting Lemma~\ref{lem:o3a_rank4}(2).
+    \item If $\dim_F S_L \ge 4$, the nonzero multiset $\overline{L}^{\mathrm{nz}} := [\overline{L}_i \neq 0]$ has length $N \ge 4$ and spans at least $4$ pairwise non-associated linear forms in $F[z']_1$. Because $\deg(\overline{P}_k - \overline{P}_{i_{\mathrm{top}}}) \le 2 \le N - 2$, either all $c_k'' = 0$ (making $\overline{P}_k = 0$ identically), or else some $c_{k_*}'' \neq 0$ (forcing every $c_k'' \neq 0$, lest $\deg(\overline{P}_{k_*} - \overline{P}_k) = N \ge 4 > 2$), in which case Lemma~\ref{lem:direct_psi} (\code{direct\_psi\_factor\_uniqueness} over $F[z']$) equates $\overline{P}_k = \overline{P}_{i_{\mathrm{top}}}$ identically for all $k \in K_{\mathrm{top}}$. Either way $\mathrm{evalXY0}(\homcomp_2(P_k - P_{i_{\mathrm{top}}})) = 0$ for all $k \in K_{\mathrm{top}}$, forcing $\mathrm{evalXY0}(T_2) = 0$, contradicting Lemma~\ref{lem:o3a_rank4}(2).
+  \end{itemize}
+\end{enumerate}
+Every branch yields a contradiction, so $C.\mathrm{productCount} \ge 6$.
+\end{proof}
+
+\begin{lemma}[Exact $7$-Gate and $6$-Gate Upper Bounds]\label{lem:upper_bounds}
+Over \emph{every} field $F$ (including $\F_2$), $\Cinf(M_2) \le 7$ (\code{m2\_strassen\_upper\_bound}), while $\Cinf(\mathrm{Orbit}~1) = \Cinf(\mathrm{Orbit}~2) = \Cinf(\mathrm{Orbit}~3\mathrm{a}) = 6$ (with exact $6$-product upper bounds valid in every characteristic, and matching lower bounds over $(2 : F) \neq 0$, and in all $F$ for $\mathrm{Orbit}~1$).
+\end{lemma}
+
+\begin{proof}
+Strassen's division-free $7$-product circuit over any \code{[Field F]} forms
+\begin{align*}
+  M_1 &= (a_{11} + a_{22})(b_{11} + b_{22}), &
+  M_2 &= (a_{21} + a_{22}) b_{11}, &
+  M_3 &= a_{11}(b_{12} - b_{22}), \\
+  M_4 &= a_{22}(b_{21} - b_{11}), &
+  M_5 &= (a_{11} + a_{12}) b_{22}, &
+  M_6 &= (a_{21} - a_{11})(b_{11} + b_{12}), \\
+  M_7 &= (a_{12} - a_{22})(b_{21} + b_{22}),
+\end{align*}
+and recovers $c_{11} = M_1 + M_4 - M_5 + M_7$, $c_{12} = M_3 + M_5$, $c_{21} = M_2 + M_4$, and $c_{22} = M_1 - M_2 + M_3 + M_6$ verbatim in polynomial arithmetic over $\Z$ and hence every field $F$. Specializing $a_{22} = 0$ ($\mathrm{Orbit}~1$) kills $M_4 = 0$, leaving $6$ products; specializing $a_{22} = -a_{11}$ ($\mathrm{Orbit}~2$) kills $M_1 = 0$, leaving $6$ products; and on $\mathrm{Orbit}~3\mathrm{a}$ ($b_{22} = -a_{11}$), the $6$-product circuit
+\begin{align*}
+  P_1 &= a_{11}(a_{22} - a_{12} + b_{12}), &
+  P_3 &= (-a_{11} - b_{21})(a_{22} + b_{11}), &
+  P_4 &= (a_{21} - a_{11} - b_{21}) b_{11}, \\
+  P_5 &= a_{21} b_{12}, &
+  P_6 &= -a_{11} a_{22}, &
+  P_7 &= -b_{21}(a_{22} - a_{12} + b_{11}),
+\end{align*}
+computes $c_{11} = -P_3 + P_6 + P_7$, $c_{12} = P_1 + P_6$, $c_{21} = -P_3 + P_4 + P_6$, and $c_{22} = P_5 + P_6$ identically over every field $F$ (matching row-swapped Strassen $A \mapsto \begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}A$ where $(a_{11}+b_{22})$ kills the $7$th product).
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:main_char_ne2}, \ref{thm:orbits}, and Corollary~\ref{cor:char_zero}]
+Let $(2 : F) \neq 0$ and let $C$ compute $M_2$ over $F$. By Lemma~\ref{lem:e18}(2), $C.\mathrm{productCount} \ge 1$ and there exist a nonzero linear form $\ell$ and a \code{CircuitSeq} of length $C.\mathrm{productCount} - 1$ computing $M_2|_{\ker\ell}$. By Proposition~\ref{prop:six_orbits}, this sequence converts into one of equal length computing $\mathrm{orbitPolys}\,F\,\mathrm{orb}$ for one of $\mathrm{orb} \in \{\mathrm{orbit1},\allowbreak \mathrm{orbit2},\allowbreak \mathrm{orbit3a},\allowbreak \mathrm{orbit3b},\allowbreak \mathrm{orbit4},\allowbreak \mathrm{orbit5}\}$. Applying Theorem~\ref{thm:orbit1} ($\mathrm{orbit1}$), Theorem~\ref{thm:e13} ($\mathrm{orbit2},\allowbreak \mathrm{orbit3b},\allowbreak \mathrm{orbit4},\allowbreak \mathrm{orbit5}$), or Theorem~\ref{thm:orbit3a} ($\mathrm{orbit3a}$) forces $C.\mathrm{productCount} - 1 \ge 6$, i.e.\ $C.\mathrm{productCount} \ge 7$ (\code{m2\_unbounded\_fanin\_lb\_char\_ne\_two}). Combining this with Lemma~\ref{lem:upper_bounds} gives $\Cinf(M_2) = 7$ (Theorem~\ref{thm:main_char_ne2}), specializing immediately to \code{[CharZero F]} where $(2 : F) \neq 0$ (Corollary~\ref{cor:char_zero}), and assembling Proposition~\ref{prop:six_orbits}, Theorems~\ref{thm:orbit1}, \ref{thm:e13}, \ref{thm:orbit3a}, and Lemma~\ref{lem:upper_bounds} gives Theorem~\ref{thm:orbits}.
+\end{proof}
 
 \section{Lean 4.36.0 Formalization and Exact Symbolic Companion}\label{sec:formal}
 
 \subsection{Lean 4.36.0 + Mathlib4 Verification}
-All results are formally verified in Lean~4.36.0 (\texttt{mathlib4}~\texttt{v4.36.0}, commit \texttt{fc4f59e577fe} pinned in \path{lake-manifest.json}) across seven modules under \path{UnboundedFanInM2/} plus the barrel \path{UnboundedFanInM2.lean}, with \path{scripts/check_axioms.lean} auditing all exported theorems against the three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) and zero \texttt{sorry}, \texttt{axiom}, or \texttt{native\_decide}. Table~\ref{tab:lean_map} records the 1:1 declaration mapping.
+All results are formally verified in Lean~4.36.0 (\code{mathlib4}~\code{v4.36.0}, commit \code{fc4f59e577fe} pinned in \code{lake-manifest.json}) across seven modules under \path{UnboundedFanInM2/} plus the barrel \code{UnboundedFanInM2.lean}, with \path{scripts/check_axioms.lean} auditing all exported theorems against the three standard axioms (\code{propext}, \code{Classical.choice}, \code{Quot.sound}) and zero \code{sorry}, \code{axiom}, or \code{native\_decide}. Table~\ref{tab:lean_map} records the 1:1 declaration mapping.
 
 \begin{table}[htbp]
 \centering
@@ -225,16 +477,16 @@ All results are formally verified in Lean~4.36.0 (\texttt{mathlib4}~\texttt{v4.3
 \label{tab:lean_map}
 \footnotesize
 \renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.75cm} >{\raggedright\arraybackslash}p{3.95cm} >{\raggedright\arraybackslash}X @{}}
 \toprule
-Paper Reference & Module & Formal Identifier (\texttt{UnboundedFanInM2.*}) \\
+Paper Reference & Module & Formal Identifier (\code{UnboundedFanInM2.*}) \\
 \midrule
-Def.~A.1, Sec.~\ref{sec:model} & \texttt{Model.lean}, \texttt{Elimination.lean} & \texttt{ArithCircuit}, \texttt{CircuitSeq}, \texttt{ValidActiveSeq}, \texttt{eliminate\_loop} \\
-Lemma~\ref{lem:e18}, Prop.~\ref{prop:six_orbits} & \texttt{M2Orbits.lean} & \texttt{reduce\_circuitSeq\_nonredundant}, \texttt{lemma\_e18\_hyperplane\_reduction}, \texttt{m2\_hyperplane\_six\_orbits} \\
-Hessian, Thm.~\ref{thm:orbit1} & \texttt{M2HessianAndOrbit1.lean} & \texttt{orbit\_no\_rank2}, \texttt{orbit3a\_unique\_rank2\_line}, \texttt{orbit\_has\_hessian\_rank4}, \texttt{orbit1\_unbounded\_fanin\_lb} \\
-Lemma~\ref{lem:c2_tools}, Thm.~\ref{thm:c2} & \texttt{M2QuadraticRank.lean} & \texttt{strassen\_commutator\_rank\_lb}, \texttt{orbit2\_bilinear\_rank\_ge\_six}, \texttt{pure\_B\_ufd\_confinement}, \texttt{orbit\_c2\_ge\_six} \\
-Lemma~\ref{lem:direct_psi}, Thm.~\ref{thm:e13} & \texttt{PartialHomogE13.lean} & \texttt{direct\_psi\_factor\_uniqueness}, \texttt{hessian2\_rank\_le\_of\_in\_span\_linear}, \texttt{lemma\_e13\_arbitrary\_depth}, \texttt{orbit\_e13\_c\_infty\_ge\_six} \\
-Thm.~\ref{thm:orbit3a}, Thm.~\ref{thm:main_char_ne2}, Cor.~\ref{cor:char_zero} & \texttt{M2Orbit3aAndMain.lean}, root & \texttt{orbit3a\_unbounded\_fanin\_lb}, \texttt{m2\_strassen\_upper\_bound}, \texttt{m2\_unbounded\_fanin\_lb\_char\_ne\_two}, \texttt{m2\_unbounded\_fanin\_exact\_char\_ne\_two}, \texttt{m2\_unbounded\_fanin\_exact\_char\_zero}, \texttt{main\_theorems\_summary} \\
+Def.~A.1, Sec.~\ref{sec:model} & \code{Model.lean}, \code{Elimination.lean} & \code{ArithCircuit}\newline \code{CircuitSeq}\newline \code{ValidActiveSeq}\newline \code{eliminate\_loop} \\
+Lemma~\ref{lem:e18}, Prop.~\ref{prop:six_orbits} & \code{M2Orbits.lean} & \code{reduce\_circuitSeq\_nonredundant}\newline \code{lemma\_e18\_hyperplane\_reduction}\newline \code{m2\_hyperplane\_six\_orbits} \\
+Lemma~\ref{lem:hessian}, Thm.~\ref{thm:orbit1} & \code{M2HessianAndOrbit1.lean} & \code{det3\_rank2\_eq\_zero}\newline \code{orbit\_no\_rank2}\newline \code{orbit3a\_unique\_rank2\_line}\newline \code{orbit\_has\_hessian\_rank4}\newline \code{orbit1\_unbounded\_fanin\_lb} \\
+Lemma~\ref{lem:c2_tools}, Thm.~\ref{thm:c2} & \code{M2QuadraticRank.lean} & \code{strassen\_commutator\_rank\_lb}\newline \code{orbit2\_bilinear\_rank\_ge\_six}\newline \code{pure\_B\_ufd\_confinement}\newline \code{orbit\_linearIndependent}\newline \code{orbit\_c2\_ge\_six} \\
+Lemmas~\ref{lem:direct_psi}, \ref{lem:hessian_span3}, Thm.~\ref{thm:e13} & \code{PartialHomogE13.lean} & \code{direct\_psi\_factor\_uniqueness}\newline \code{hessian2\_rank\_le\_of\_in\_span\_linear}\newline \code{lemma\_e13\_arbitrary\_depth}\newline \code{orbit\_e13\_c\_infty\_ge\_six} \\
+Lemma~\ref{lem:o3a_rank4}, Thm.~\ref{thm:orbit3a}, Lem.~\ref{lem:upper_bounds}, Thms.~\ref{thm:main_char_ne2}, \ref{thm:orbits}, Cor.~\ref{cor:char_zero} & \code{M2Orbit3aAndMain.lean}, root & \code{orbit3a\_unbounded\_fanin\_lb}\newline \code{m2\_strassen\_upper\_bound}\newline \code{m2\_unbounded\_fanin\_lb\_char\_ne\_two}\newline \code{m2\_unbounded\_fanin\_exact\_char\_ne\_two}\newline \code{m2\_unbounded\_fanin\_exact\_char\_zero}\newline \code{main\_theorems\_summary} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -243,7 +495,7 @@ Thm.~\ref{thm:orbit3a}, Thm.~\ref{thm:main_char_ne2}, Cor.~\ref{cor:char_zero} &
 The pure-stdlib verifier \path{verify/m2_unbounded_fanin_verify.py} ($12/12$ \texttt{pytest} checks in \path{verify/test_m2_unbounded_fanin_verify.py}) independently confirms exact $0$-error Strassen $7$-product circuits over $\Q, \F_2, \F_3, \F_5$ (exhaustive over all $256$ $\F_2$-points), explicit $6$-product witnesses for Orbits~$1, 2, 3\mathrm{a}$ and $7$-product restrictions for $3\mathrm{b}, 4, 5$, Theorem~1.6 factor containment in $\{\mathrm{orbit1}, \mathrm{orbit2}, \mathrm{orbit3a}\}$, exhaustive $\GL_2(\F_q)^3 \rtimes \Z_2$ partitioning on $\F_2$ ($255$ forms) and $\F_3$ ($6,560$ forms), pure-cube $3\times 3$ and unit $4\times 4$ minors, exhaustive $8,128$ rank-$1$ checks for $C_2 \ge 6$ over $\F_2$, and adversarial Orbit~$3\mathrm{a}$ $D=3\dots 6$ obstructions.
 
 \subsection{AI-Assistance and Methodology Disclosure}
-The proof discovery, Lean~4 formalization, and companion symbolic verification tests were conducted with AI assistance under human direction. Because every theorem statement and proof step is compiled and checked deterministically by the Lean~4.36.0 kernel against \texttt{mathlib4 v4.36.0} (alongside exact rational and finite-field Python verification), correctness is established without relying on any unverified heuristic claim.
+In the interest of complete scholarly transparency regarding attribution: the detailed proof discovery and technical constructions, the Lean~4.36.0 formalization, the companion Python exact symbolic verifier, and the drafting of the manuscript text were predominantly generated by AI systems orchestrated and directed by the author. The human author selected the target open problems from~\cite{Spiizer2026}, steered the overall orbit classification and characteristic-general proof architecture, audited the formalization of Definition~A.1 and every exported theorem statement against the literature, and enforced scope boundaries and consistency checks across both proof systems. Because every theorem statement and proof step is compiled and checked deterministically by the Lean~4.36.0 kernel against \texttt{mathlib4 v4.36.0} (alongside exact rational and finite-field Python verification), correctness is established without relying on any unverified heuristic claim and can be audited independently both from the written proofs in Sections~2--6 and from the Lean~4 codebase.
 
 \section{Scope, Limitations, and Open Problems}
 
