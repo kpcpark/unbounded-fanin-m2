@@ -8,10 +8,15 @@ authors:
     affiliation: "Independent Researcher"
     email: "kpclee22@gmail.com"
     # orcid: "https://orcid.org/[ORCID]"
+version: "1.1.0"
 license: MIT
 repository-code: "https://github.com/kpcpark/unbounded-fanin-m2"
 url: "https://github.com/kpcpark/unbounded-fanin-m2"
-doi: "10.5281/zenodo.24625929"
+doi: "10.5281/zenodo.24657434"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24625928"
+    description: "Zenodo Concept DOI (all versions)"
 keywords:
   - algebraic complexity
   - unbounded fan-in arithmetic circuits
@@ -36,4 +41,4 @@ references:
       - family-names: "Lee"
         given-names: "Yoon-Jong"
     year: 2026
-    doi: "10.5281/zenodo.24604176"
+    doi: "10.5281/zenodo.24604175"

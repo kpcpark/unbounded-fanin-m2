@@ -5,7 +5,7 @@
 
 This repository contains the complete **Lean 4.36.0 + Mathlib4 formalization**, **exact zero-error Python symbolic companion**, and **standalone LaTeX manuscript** resolving the open problem on $2 \times 2$ matrix multiplication $M_2$ posed by Yuval Spiizer in [*Partial Homogenization and the Structure of Optimal Algebraic Algorithms*](https://arxiv.org/abs/2611.23622) (`arXiv:2611.23622v1`, Section 3 / Theorem 1.6 / Corollary E.17): proving $C_\infty(M_2) = 7$ for arbitrary-depth, unbounded fan-in division-free arithmetic circuits over **every field $F$ with $(2 : F) \neq 0$** (subsuming all characteristic-$0$ fields $\mathbb{Q}, \mathbb{R}, \mathbb{C}$ as well as every odd-characteristic field).
 
-Companion work on division algebras ($C_\infty(D \oplus \psi) \ge (d+1) + C_\infty(\psi)$ and $C_\infty(\mathbb{C}^c) = 3c$): [`kpcpark/unbounded-fanin-divalg`](https://github.com/kpcpark/unbounded-fanin-divalg) ([`doi:10.5281/zenodo.24604176`](https://doi.org/10.5281/zenodo.24604176)).
+Companion work on division algebras ($C_\infty(D \oplus \psi) \ge (d+1) + C_\infty(\psi)$ and $C_\infty(\mathbb{C}^c) = 3c$): [`kpcpark/unbounded-fanin-divalg`](https://github.com/kpcpark/unbounded-fanin-divalg) (Concept DOI [`doi:10.5281/zenodo.24604175`](https://doi.org/10.5281/zenodo.24604175)).
 
 ---
 
@@ -106,6 +106,6 @@ In the interest of complete scholarly transparency regarding attribution: the de
 ## 5. Citation
 
 - **Repository:** `https://github.com/kpcpark/unbounded-fanin-m2`
-- **Archival DOI:** `https://doi.org/10.5281/zenodo.24625929`
-- **Companion Paper (`C_∞(C^c) = 3c`):** `https://doi.org/10.5281/zenodo.24604176`
+- **Archival DOI (v1.1.0):** `https://doi.org/10.5281/zenodo.24657434` (Concept DOI, all versions: `https://doi.org/10.5281/zenodo.24625928`)
+- **Companion Paper (`C_∞(C^c) = 3c` Concept DOI):** `https://doi.org/10.5281/zenodo.24604175`
 - **Primary Open-Problem Source:** Yuval Spiizer, *Partial Homogenization and the Structure of Optimal Algebraic Algorithms*, `arXiv:2611.23622v1` (2026).
