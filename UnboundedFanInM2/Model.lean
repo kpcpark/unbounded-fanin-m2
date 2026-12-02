@@ -19,7 +19,7 @@ import Mathlib.Tactic
 Formalization of `Definition A.1` (unbounded fan-in division-free arithmetic circuits, `ArithCircuit`)
 and the bidirectional equivalence with sequential product normal form (`CircuitSeq`) over any `[CommRing F]`,
 together with finite-dimensional division-algebra foundations (`FinDivAlg`, `zero_locus_subspace_dichotomy`,
-`divAlg_no_rank1_combination`), accompanying the resolution of `C_∞(M_2) = 7` over `char(F) ≠ 2`
+`divAlg_no_rank1_combination`), accompanying the resolution of `C_∞(M_2) = 7` over every field `F`
 (`arXiv:2611.23622v1`, Yuval Spiizer, *Partial Homogenization and the Structure of Optimal Algebraic Algorithms*).
 -/
 

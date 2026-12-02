@@ -558,7 +558,7 @@ def _build_2h_lin(orbit_key: str, mod_p: int | None = None) -> list[list[Poly]]:
 
 
 def verify_single_minor_pure_cubes() -> dict[str, Any]:
-    """Verify exact 3x3 single minors of 2H(g) from recon, full 3x3 span ranks, and 4x4 minors."""
+    """Verify exact 3x3 single minors of 2H(g), full 3x3 span ranks, and 4x4 minors."""
     pure_cube_specs: dict[str, tuple[tuple[tuple[int, int, int], tuple[int, int, int], int, int], ...]] = {
         "orbit2": (((0, 1, 3), (0, 3, 5), 0, 1), ((0, 1, 4), (0, 4, 6), 1, 1), ((0, 2, 3), (2, 3, 5), 2, 1), ((0, 2, 4), (2, 4, 6), 3, 1)),
         "orbit3a": (((0, 1, 4), (0, 4, 6), 0, 1), ((2, 3, 4), (2, 4, 6), 2, 1), ((0, 2, 3), (0, 3, 5), 3, 1)),

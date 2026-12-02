@@ -5,7 +5,7 @@ import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.RingTheory.UniqueFactorizationDomain.FactorSet
 
 /-!
-# Module 6: Polynomial `psiHom` Substitution & Arbitrary-Depth `Lemma E.13` (`char(F) ≠ 2`)
+# Module 6: Polynomial `psiHom` Substitution & Arbitrary-Depth `Lemma E.13` (Every Field)
 
 Accompanying `arXiv:2611.23622v1` (*Partial Homogenization and the Structure of Optimal Algebraic Algorithms*,
 Appendix E, `Lemma E.13` & `Corollary E.14`):
