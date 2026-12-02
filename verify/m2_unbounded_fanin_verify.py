@@ -1,8 +1,9 @@
 """
 Exact Symbolic & Adversarial Verification Companion for
-arXiv:2611.23622v1 (`C_infty(M_2) = 7` over `(2 : F) != 0` / `char(F) != 2`),
-6-Orbit Classification, Theorem 1.6 Audit, Pure-Cube & F_2 Rank-1 Checks,
-and Singular-Line Partial Homogenization Obstructions on Orbit 3a.
+arXiv:2611.23622v1 (`C_infty(M_2) = 7` over EVERY field `F`, including
+`char(F) = 2` / `F_2`), 6-Orbit Classification, Theorem 1.6 Audit, Pure-Cube &
+`F_2` Rank-1 Checks, Singular-Line Partial Homogenization Obstructions on
+Orbit 3a, and characteristic-2 branch Lemmas 3.2 & 6.2.
 
 Pure Python standard library + local `unbounded_fanin_verify` only.
 """
@@ -964,7 +965,132 @@ def verify_psi_substitution_and_orbit3a_obstructions() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# 7. Master Summary Entry Point
+# 7. Characteristic-2 Branch Lemmas (Lemma 3.2 & Lemma 6.2) & Quotient Check
+# ---------------------------------------------------------------------------
+
+def verify_char2_branch_lemmas() -> dict[str, Any]:
+    """Verify Lemma 3.2 (Orbit 3b 5-point & exhaustive F_2 check) and
+    Lemma 6.2 (characteristic-free D=4,(2,2) hom_2 difference identity + dim-3 quotient check)."""
+    # (a) Lemma 3.2: Orbit 3b f_0 = -x_0^2 + x_1*x_5 != l_1 * l_2 over F_2 (all 128x128 pairs)
+    o3b_f2, _ = m2_orbit_targets("orbit3b", mod_p=2)
+    x0_f2, x1_f2, x5_f2 = uv.poly_var(0, 2), uv.poly_var(1, 2), uv.poly_var(5, 2)
+    f0_expected_f2 = uv.poly_add(uv.poly_mul(x0_f2, x0_f2, 2), uv.poly_mul(x1_f2, x5_f2, 2), 2)
+    f0_matches_f2 = (o3b_f2[0] == f0_expected_f2)
+
+    five_pt_solutions_f2 = 0
+    for u_mask in range(128):
+        u0, u1, u5 = (u_mask >> 0) & 1, (u_mask >> 1) & 1, (u_mask >> 5) & 1
+        for w_mask in range(128):
+            w0, w1, w5 = (w_mask >> 0) & 1, (w_mask >> 1) & 1, (w_mask >> 5) & 1
+            if (
+                (u0 & w0) == 1
+                and (u1 & w1) == 0
+                and (u5 & w5) == 0
+                and ((u0 & w1) ^ (u1 & w0)) == 0
+                and ((u1 & w5) ^ (u5 & w1)) == 1
+            ):
+                five_pt_solutions_f2 += 1
+
+    eval_pts = (
+        [Fraction(1 if i == 0 else 0) for i in range(7)],
+        [Fraction(1 if i == 1 else 0) for i in range(7)],
+        [Fraction(1 if i == 5 else 0) for i in range(7)],
+        [Fraction(1 if i in (0, 1) else 0) for i in range(7)],
+        [Fraction(1 if i in (1, 5) else 0) for i in range(7)],
+    )
+    lemma32_fields: dict[str, bool] = {}
+    for flabel, mp in (("Q", None), ("F2", 2), ("F3", 3), ("F5", 5)):
+        o3b_tgts, _ = m2_orbit_targets("orbit3b", mod_p=mp)
+        vals = [uv.poly_eval(o3b_tgts[0], pt, mod_p=mp) for pt in eval_pts]
+        expected_vals = [uv._norm(v, mp) for v in (-1, 0, 0, -1, 1)]
+        lemma32_fields[flabel] = (vals == expected_vals)
+
+    lemma32_ok = f0_matches_f2 and (five_pt_solutions_f2 == 0) and all(lemma32_fields.values())
+
+    # (b) Lemma 6.2: Characteristic-free hom_2(P_k - P_t) product identity & quotient dim = 3
+    lemma62_fields: dict[str, dict[str, Any]] = {}
+    lemma62_ok = True
+    for flabel, mp in (("Q", None), ("F2", 2), ("F3", 3), ("F5", 5)):
+        vs = [uv.poly_var(i, mp) for i in range(7)]
+        x_p, y_p = vs[0], uv.poly_sub(vs[5], vs[1], mp)
+        xy_p = uv.poly_mul(x_p, y_p, mp)
+        c_val = 1 if mp == 2 else 2
+        s_sum = uv.poly_add(vs[2], vs[4], mp)
+        l1_list = [
+            x_p,
+            y_p,
+            uv.poly_add(vs[3], vs[6], mp),
+            uv.poly_sub(vs[4], vs[6], mp),
+            uv.poly_add(vs[2], vs[3], mp),
+        ]
+        l2_list = [uv.poly_sub(s_sum, l1, mp) for l1 in l1_list]
+        d1_list = [uv._norm(k + 1, mp) for k in range(5)]
+        d2_list = [uv._norm(2 * k + 1, mp) for k in range(5)]
+        pk_list = [
+            uv.poly_scale(
+                uv.poly_mul(
+                    uv.poly_add(uv.poly_add(xy_p, l1_list[k], mp), uv.poly_const(d1_list[k], mp), mp),
+                    uv.poly_add(uv.poly_add(xy_p, l2_list[k], mp), uv.poly_const(d2_list[k], mp), mp),
+                    mp,
+                ),
+                c_val,
+                mp,
+            )
+            for k in range(5)
+        ]
+        t_idx = 0
+        deg_ok = True
+        hom2_id_ok = True
+        for k in range(5):
+            diff_p = uv.poly_sub(pk_list[k], pk_list[t_idx], mp)
+            if _homogeneous_part(diff_p, 4) or _homogeneous_part(diff_p, 3):
+                deg_ok = False
+            lhs = _homogeneous_part(diff_p, 2)
+            coeff_xy = uv._norm(c_val * (d1_list[k] + d2_list[k] - d1_list[t_idx] - d2_list[t_idx]), mp)
+            prod_term = uv.poly_scale(
+                uv.poly_mul(
+                    uv.poly_sub(l1_list[k], l1_list[t_idx], mp),
+                    uv.poly_sub(l2_list[k], l1_list[t_idx], mp),
+                    mp,
+                ),
+                c_val,
+                mp,
+            )
+            rhs = uv.poly_add(uv.poly_scale(xy_p, coeff_xy, mp), prod_term, mp)
+            if lhs != rhs:
+                hom2_id_ok = False
+
+        o3a_tgts, _ = m2_orbit_targets("orbit3a", mod_p=mp)
+        all_monos = sorted({m for p in (o3a_tgts + [xy_p]) for m in p})
+        mat_t = [[p.get(m, Fraction(0)) for m in all_monos] for p in o3a_tgts]
+        mat_t_xy = mat_t + [[xy_p.get(m, Fraction(0)) for m in all_monos]]
+        dim_t = uv._rref_rank(mat_t, mod_p=mp)
+        dim_t_plus_xy = uv._rref_rank(mat_t_xy, mod_p=mp)
+        quotient_dim = dim_t_plus_xy - 1
+        qdim_ok = (dim_t == 4) and (dim_t_plus_xy == 4) and (quotient_dim == 3)
+        f_ok = deg_ok and hom2_id_ok and qdim_ok
+        lemma62_ok = lemma62_ok and f_ok
+        lemma62_fields[flabel] = {
+            "deg_diff_le_2": deg_ok,
+            "hom2_diff_prod_exact": hom2_id_ok,
+            "orbit3a_mod_xy_dim": quotient_dim,
+            "passed": f_ok,
+        }
+
+    return {
+        "lemma32_orbit3b_f0_matches_f2": f0_matches_f2,
+        "lemma32_f2_exhaustive_pairs": 128 * 128,
+        "lemma32_f2_five_point_solutions": five_pt_solutions_f2,
+        "lemma32_five_point_eval_fields": lemma32_fields,
+        "lemma32_passed": lemma32_ok,
+        "lemma62_fields": lemma62_fields,
+        "lemma62_passed": lemma62_ok,
+        "passed": lemma32_ok and lemma62_ok,
+    }
+
+
+# ---------------------------------------------------------------------------
+# 8. Master Summary Entry Point
 # ---------------------------------------------------------------------------
 
 def run_all_m2_verifications() -> dict[str, Any]:
@@ -974,6 +1100,7 @@ def run_all_m2_verifications() -> dict[str, Any]:
     pure_cubes = verify_single_minor_pure_cubes()
     comm_f2 = verify_strassen_commutator_and_f2_c2()
     psi_o3a = verify_psi_substitution_and_orbit3a_obstructions()
+    char2_lemmas = verify_char2_branch_lemmas()
     all_passed = (
         strassen["passed"]
         and orbits_ub["passed"]
@@ -981,6 +1108,7 @@ def run_all_m2_verifications() -> dict[str, Any]:
         and pure_cubes["passed"]
         and comm_f2["passed"]
         and psi_o3a["passed"]
+        and char2_lemmas["passed"]
     )
     return {
         "all_passed": all_passed,
@@ -990,4 +1118,5 @@ def run_all_m2_verifications() -> dict[str, Any]:
         "single_minor_pure_cubes": pure_cubes,
         "strassen_commutator_and_f2_c2": comm_f2,
         "psi_and_orbit3a_obstructions": psi_o3a,
+        "char2_branch_lemmas": char2_lemmas,
     }

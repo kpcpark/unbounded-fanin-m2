@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this Lean 4 formalization, symbolic verifier, or paper, please cite it using these metadata."
 type: software
-title: "Exact Unbounded Fan-In Arithmetic Complexity C_infty(M_2) = 7 over Fields of Characteristic != 2"
+title: "Exact Unbounded Fan-In Arithmetic Complexity C_infty(M_2) = 7 over Every Field"
 authors:
   - family-names: "Lee"
     given-names: "Yoon-Jong"

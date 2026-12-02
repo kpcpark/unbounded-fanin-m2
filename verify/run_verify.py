@@ -22,6 +22,7 @@ def main() -> int:
         "single_minor_pure_cubes_passed": res["single_minor_pure_cubes"]["passed"],
         "strassen_commutator_and_f2_c2_passed": res["strassen_commutator_and_f2_c2"]["passed"],
         "psi_and_orbit3a_obstructions_passed": res["psi_and_orbit3a_obstructions"]["passed"],
+        "char2_branch_lemmas_passed": res["char2_branch_lemmas"]["passed"],
     }
     print(json.dumps(summary, indent=2, default=str))
     return 0 if res["all_passed"] else 1

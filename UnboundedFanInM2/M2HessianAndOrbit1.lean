@@ -10,7 +10,7 @@ Accompanying `arXiv:2611.23622v1` (*Partial Homogenization and the Structure of 
 Yuval Spiizer, 2026) and `verify/m2_unbounded_fanin_verify.py`:
 1. Symmetric scaled Hessian `hessian2 q` over any `[CommRing F]` (`det3_rank2_eq_zero`: all 3×3 minors vanish on `ℓ_1 ℓ_2`).
 2. Explicit pure-cube 3×3 minor witnesses:
-   - `orbit_no_rank2` (Orbits `2, 3b, 4, 5` over `(2 : F) ≠ 0`): no nonzero rank-≤2 quadratic form in target span.
+   - `orbit_no_rank2` (Orbits `2, 3b, 4, 5` over every field; char-2 branch `orbit3b_g0_eq_zero_of_rank2`): no nonzero rank-≤2 quadratic form in target span.
    - `orbit3a_unique_rank2_line` (over EVERY `[Field F]`): `F · c_12` is the unique rank-≤2 line in Orbit 3a's span.
 3. `orbit_has_hessian_rank4` (over EVERY `[Field F]`): unit-determinant 4×4 minor on Orbits `2, 3a, 3b, 4, 5`.
 4. `orbit1_unbounded_fanin_lb` (over EVERY `[Field F]`, incl. `𝔽_2`): `6 ≤ C.productCount` on Orbit 1 (`a_22 = 0`).
@@ -447,15 +447,67 @@ private lemma orbit5_minor_det {F : Type*} [CommRing F] (g : Fin 4 → F) :
         | (simp [orbitFun, Fin.sum_univ_four, hessian2_X_mul_X, Fin.reduceEq]; ring)
     rw [hM, det_fin_three_of]; ring
 
-/-- For Orbits `2, 3b, 4, 5` over EVERY field `F` with `(2 : F) ≠ 0`, no nonzero `F`-linear
-    combination of the four quadratic targets has product rank `≤ 2` (`ℓ₁ * ℓ₂`). -/
+/-- **Characteristic-2 branch of `orbit_no_rank2` on Orbit 3b** (Lemma 3.2 in the paper; the
+    argument is valid in every characteristic). If `g 1 = g 2 = g 3 = 0` and
+    `g 0 • (-(x₀²) + x₁x₅)` is a product of two homogeneous linear forms, then `g 0 = 0`.
+    Proof: compare `ℓ₁ ℓ₂` with `g₀(-x₀² + x₁x₅)` at `e₀, e₁, e₅, e₀+e₁, e₁+e₅`. -/
+lemma orbit3b_g0_eq_zero_of_rank2 (F : Type*) [Field F] (g : Fin 4 → F)
+    (ℓ₁ ℓ₂ : MvPolynomial (Fin 7) F) (h₁ : ℓ₁.IsHomogeneous 1) (h₂ : ℓ₂.IsHomogeneous 1)
+    (hg1 : g 1 = 0) (hg2 : g 2 = 0) (hg3 : g 3 = 0)
+    (heq : (∑ k : Fin 4, g k • orbitFun F .orbit3b k) = ℓ₁ * ℓ₂) : g 0 = 0 := by
+  classical
+  have hlin : ∀ ℓ : MvPolynomial (Fin 7) F, ℓ.IsHomogeneous 1 → ∀ v : Fin 7 → F,
+      MvPolynomial.eval v ℓ = ∑ a : Fin 7, ℓ.coeff (Finsupp.single a 1) * v a := by
+    intro ℓ hℓ v
+    have h0 : ℓ.coeff 0 = 0 := hℓ.coeff_eq_zero (by simp)
+    conv_lhs => rw [eq_C_add_sum_X_of_totalDegree_le_one hℓ.totalDegree_le]
+    simp [h0, map_sum]
+  set u : Fin 7 → F := fun a => ℓ₁.coeff (Finsupp.single a 1) with hu
+  set w : Fin 7 → F := fun a => ℓ₂.coeff (Finsupp.single a 1) with hw
+  have hev : ∀ v : Fin 7 → F, g 0 * (-(v 0 * v 0) + v 1 * v 5) =
+      (∑ a, u a * v a) * (∑ a, w a * v a) := by
+    intro v
+    have h := congrArg (MvPolynomial.eval v) heq
+    rw [map_mul, hlin ℓ₁ h₁, hlin ℓ₂ h₂] at h
+    simp only [Fin.sum_univ_four, orbitFun, hg1, hg2, hg3, zero_smul, add_zero, MvPolynomial.smul_eval,
+      map_add, map_mul, map_neg, MvPolynomial.eval_X] at h
+    simp only [hu, hw]
+    linear_combination h
+  have E0 := hev ![1, 0, 0, 0, 0, 0, 0]
+  have E1 := hev ![0, 1, 0, 0, 0, 0, 0]
+  have E5 := hev ![0, 0, 0, 0, 0, 1, 0]
+  have E01 := hev ![1, 1, 0, 0, 0, 0, 0]
+  have E15 := hev ![0, 1, 0, 0, 0, 1, 0]
+  simp [Fin.sum_univ_seven] at E0 E1 E5 E01 E15
+  -- E0 : -g0 = u0 w0, E1 : 0 = u1 w1, E5 : 0 = u5 w5, ...
+  have P1 : u 1 * w 1 = 0 := by rcases E1 with h | h <;> simp [h]
+  have P5 : u 5 * w 5 = 0 := by rcases E5 with h | h <;> simp [h]
+  have A01 : u 0 * w 1 + u 1 * w 0 = 0 := by linear_combination E0 - E01 - P1
+  have A15 : u 1 * w 5 + u 5 * w 1 = g 0 := by linear_combination -E15 - P1 - P5
+  by_contra hg0
+  rcases mul_eq_zero.mp P5 with hu5 | hw5
+  · have hu1 : u 1 ≠ 0 := fun h => hg0 (by rw [← A15, h, hu5]; ring)
+    have hw1 : w 1 = 0 := (mul_eq_zero.mp P1).resolve_left hu1
+    have hw0 : w 0 = 0 := (mul_eq_zero.mp (by linear_combination A01 - u 0 * hw1 :
+      u 1 * w 0 = 0)).resolve_left hu1
+    exact hg0 (by linear_combination -E0 - u 0 * hw0)
+  · have hw1 : w 1 ≠ 0 := fun h => hg0 (by rw [← A15, h, hw5]; ring)
+    have hu1 : u 1 = 0 := (mul_eq_zero.mp P1).resolve_right hw1
+    have hu0 : u 0 = 0 := (mul_eq_zero.mp (by linear_combination A01 - w 0 * hu1 :
+      u 0 * w 1 = 0)).resolve_right hw1
+    exact hg0 (by linear_combination -E0 - w 0 * hu0)
+
+/-- For Orbits `2, 3b, 4, 5` over EVERY field `F` (any characteristic), no nonzero `F`-linear
+    combination of the four quadratic targets has product rank `≤ 2` (`ℓ₁ * ℓ₂`).
+    The proof splits only at the Orbit 3b coefficient `g 0`: for `(2 : F) ≠ 0` it uses the
+    pure-cube minor `2 g₀³`; for `(2 : F) = 0` it uses `orbit3b_g0_eq_zero_of_rank2`. -/
 theorem orbit_no_rank2 :
-    ∀ (F : Type*) [Field F], (2 : F) ≠ 0 →
+    ∀ (F : Type*) [Field F],
       ∀ orb ∈ ([M2Orbit.orbit2, .orbit3b, .orbit4, .orbit5] : List M2Orbit),
         ∀ (g : Fin 4 → F) (ℓ₁ ℓ₂ : MvPolynomial (Fin 7) F),
           ℓ₁.IsHomogeneous 1 → ℓ₂.IsHomogeneous 1 →
           (∑ k : Fin 4, g k • orbitFun F orb k) = ℓ₁ * ℓ₂ → g = 0 := by
-  intro F _ h2 orb horb g ℓ₁ ℓ₂ h₁ h₂ heq
+  intro F _ orb horb g ℓ₁ ℓ₂ h₁ h₂ heq
   simp only [List.mem_cons, List.not_mem_nil, or_false] at horb
   rcases horb with rfl | rfl | rfl | rfl
   · obtain ⟨m0, m1, m2, m3⟩ := orbit2_minor_det (F := F) g
@@ -473,10 +525,6 @@ theorem orbit_no_rank2 :
       rwa [← heq, m3] at h
     ext k; fin_cases k <;> exact cube_eq_zero (by assumption)
   · obtain ⟨m0, m1, m2, m3⟩ := orbit3b_minor_det (F := F) g
-    have d0 : g 0 ^ 3 = 0 := by
-      have h := det3_rank2_eq_zero F 7 ℓ₁ ℓ₂ h₁ h₂ ![0, 1, 5] ![0, 1, 5]
-      rw [← heq, m0] at h
-      exact (mul_eq_zero.mp h).resolve_left h2
     have d1 : g 1 ^ 3 = 0 := by
       have h := det3_rank2_eq_zero F 7 ℓ₁ ℓ₂ h₁ h₂ ![0, 1, 4] ![0, 4, 6]
       rwa [← heq, m1] at h
@@ -487,7 +535,19 @@ theorem orbit_no_rank2 :
     have d3 : g 3 ^ 3 = 0 := by
       have h := det3_rank2_eq_zero F 7 ℓ₁ ℓ₂ h₁ h₂ ![2, 3, 4] ![2, 4, 6]
       rwa [← heq, m3] at h
-    ext k; fin_cases k <;> exact cube_eq_zero (by assumption)
+    -- Split point (paper, proof of Lemma 3.1(2)): the only use of `(2 : F) ≠ 0`.
+    have d0 : g 0 = 0 := by
+      by_cases h2 : (2 : F) = 0
+      · -- characteristic 2: Lemma 3.2
+        exact orbit3b_g0_eq_zero_of_rank2 F g ℓ₁ ℓ₂ h₁ h₂
+          (cube_eq_zero d1) (cube_eq_zero d2) (cube_eq_zero d3) heq
+      · -- characteristic ≠ 2: the pure-cube minor `(0,1,5) × (0,1,5) ↦ 2 g₀³`
+        have h := det3_rank2_eq_zero F 7 ℓ₁ ℓ₂ h₁ h₂ ![0, 1, 5] ![0, 1, 5]
+        rw [← heq, m0] at h
+        exact cube_eq_zero ((mul_eq_zero.mp h).resolve_left h2)
+    ext k; fin_cases k
+    · exact d0
+    all_goals exact cube_eq_zero (by assumption)
   · obtain ⟨m0, m1, m2, m3⟩ := orbit4_minor_det (F := F) g
     have d0 : g 0 ^ 3 = 0 := by
       have h := det3_rank2_eq_zero F 7 ℓ₁ ℓ₂ h₁ h₂ ![0, 1, 3] ![0, 3, 5]

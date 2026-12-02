@@ -14,7 +14,7 @@ Appendix E, `Lemma E.13` & `Corollary E.14`):
    (replacing characteristic-0 formal power-series logarithms and integer divisions).
 3. `hessian2_rank_le_of_in_span_linear`: `rank (hessian2 q) ≤ 3` for quadratic forms in the span of ≤3 linear products.
 4. `lemma_e13_arbitrary_depth` & `orbit_e13_c_infty_ge_six`: `6 ≤ C.productCount` on Orbits `2, 3b, 4, 5`
-   at arbitrary depth over EVERY field `F` with `(2 : F) ≠ 0`.
+   at arbitrary depth over EVERY field `F`.
 -/
 
 open scoped BigOperators
@@ -1089,7 +1089,7 @@ private lemma list_affine_filter_deg_one {F V : Type*} [Field F]
           totalDegree_mul_eq hu0 hLp, hd1]
         omega
 
-private lemma subcase_deg_le_two {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
+private lemma subcase_deg_le_two {F : Type*} [Field F]
     (orb : M2Orbit) (horb : orb ∈ ([M2Orbit.orbit2, .orbit3b, .orbit4, .orbit5] : List M2Orbit))
     {m : ℕ} (hm : m ≤ 5) (S : CircuitSeq F (Fin 7) m)
     (hcomp : S.computes (orbitPolys F orb))
@@ -1204,9 +1204,9 @@ private lemma subcase_deg_le_two {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
   have horb5 : orb ∈ ([M2Orbit.orbit2, .orbit3a, .orbit3b, .orbit4, .orbit5] : List M2Orbit) := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at horb ⊢
     rcases horb with rfl | rfl | rfl | rfl <;> simp
-  exact orbit_c2_ge_six F h2 orb horb5 hqsb
+  exact orbit_c2_ge_six F orb horb5 hqsb
 
-private lemma circuitSeq_linearIndependent_v {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
+private lemma circuitSeq_linearIndependent_v {F : Type*} [Field F]
     (orb : M2Orbit) (horb : orb ∈ ([M2Orbit.orbit2, .orbit3b, .orbit4, .orbit5] : List M2Orbit))
     {m : ℕ} (S : CircuitSeq F (Fin 7) m) (hcomp : S.computes (orbitPolys F orb)) :
     ∃ (aff : Fin 4 → MvPolynomial (Fin 7) F) (v : Fin 4 → Fin m → F),
@@ -1268,9 +1268,9 @@ private lemma circuitSeq_linearIndependent_v {F : Type*} [Field F] (h2 : (2 : F)
   have horb5 : orb ∈ ([M2Orbit.orbit2, .orbit3a, .orbit3b, .orbit4, .orbit5] : List M2Orbit) := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at horb ⊢
     rcases horb with rfl | rfl | rfl | rfl <;> simp
-  exact Fintype.linearIndependent_iff.mp (orbit_linearIndependent F h2 orb horb5) c hhom2_zero
+  exact Fintype.linearIndependent_iff.mp (orbit_linearIndependent F orb horb5) c hhom2_zero
 
-private lemma subcase_m_le_4 {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
+private lemma subcase_m_le_4 {F : Type*} [Field F]
     (orb : M2Orbit) (horb : orb ∈ ([M2Orbit.orbit2, .orbit3b, .orbit4, .orbit5] : List M2Orbit))
     {m : ℕ} (hm4 : m ≤ 4) (S : CircuitSeq F (Fin 7) m)
     (hcomp : S.computes (orbitPolys F orb))
@@ -1278,7 +1278,7 @@ private lemma subcase_m_le_4 {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
     False := by
   classical
   by_cases hdeg2 : ∀ i : Fin m, (S.q i).totalDegree ≤ 2
-  · exact subcase_deg_le_two h2 orb horb (by omega) S hcomp hnonred hdeg2
+  · exact subcase_deg_le_two orb horb (by omega) S hcomp hnonred hdeg2
   · push Not at hdeg2
     obtain ⟨i₀, hi₀⟩ := hdeg2
     have hne_m : (Finset.univ : Finset (Fin m)).Nonempty := ⟨i₀, Finset.mem_univ i₀⟩
@@ -1292,7 +1292,7 @@ private lemma subcase_m_le_4 {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
       omega
     obtain ⟨hq_ne, _⟩ := circuitSeq_gate_nonred_bounds S hnonred
     obtain ⟨aff, v, haff_deg, hv_eq, hv_li⟩ :=
-      circuitSeq_linearIndependent_v h2 orb horb S hcomp
+      circuitSeq_linearIndependent_v orb horb S hcomp
     let Q_D : Fin m → MvPolynomial (Fin 7) F := fun i =>
       MvPolynomial.homogeneousComponent D (S.q i)
     have hQ_zero : ∀ j : Fin 4, ∑ i : Fin m, v j i • Q_D i = 0 := by
@@ -1784,7 +1784,7 @@ private lemma affine_product_eq_of_diff_le_two {F V : Type*} [Field F]
     exact smul_left_injective F hP₀_top_ne htop_β
   rw [hP_rel, hβ1, map_one, one_mul]
 
-private lemma gate_not_in_span_T_of_deg_le_two {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
+private lemma gate_not_in_span_T_of_deg_le_two {F : Type*} [Field F]
     (orb : M2Orbit) (horb : orb ∈ ([M2Orbit.orbit2, .orbit3b, .orbit4, .orbit5] : List M2Orbit))
     {m : ℕ} (S : CircuitSeq F (Fin 7) m)
     (hnonred : ∀ i : Fin m, S.q i ∉ Submodule.span F (affineSet F (Fin 7) ∪ {x | ∃ j < i, S.q j = x}))
@@ -1852,7 +1852,7 @@ private lemma gate_not_in_span_T_of_deg_le_two {F : Type*} [Field F] (h2 : (2 : 
     fun j => MvPolynomial.homogeneousComponent_eq_self (orbitFun_isHomogeneous_two orb j)
   simp_rw [hhom_T] at hhom_congr
   have hfn : ∀ j : Fin 4, f j = 0 := congrFun <|
-    orbit_no_rank2 F h2 orb horb (fun j => f j)
+    orbit_no_rank2 F orb horb (fun j => f j)
       (MvPolynomial.homogeneousComponent 1 (MvPolynomial.C c * u₁))
       (MvPolynomial.homogeneousComponent 1 u₂)
       (MvPolynomial.homogeneousComponent_isHomogeneous 1 _)
@@ -1861,24 +1861,24 @@ private lemma gate_not_in_span_T_of_deg_le_two {F : Type*} [Field F] (h2 : (2 : 
   exact hnonred k (Submodule.span_mono Set.subset_union_left (hqk1 ▸ haff))
 
 /-- **Lemma E.13 (Arbitrary-Depth CircuitSeq Lower Bound `C_∞ ≥ 6`)** for Orbits `2, 3b, 4, 5`
-    over EVERY field `F` with `(2 : F) ≠ 0`. -/
+    over EVERY field `F`. -/
 theorem lemma_e13_arbitrary_depth :
-    ∀ (F : Type*) [Field F], (2 : F) ≠ 0 →
+    ∀ (F : Type*) [Field F],
       ∀ orb ∈ ([M2Orbit.orbit2, .orbit3b, .orbit4, .orbit5] : List M2Orbit),
         ∀ (m : ℕ) (S : CircuitSeq F (Fin 7) m),
           S.computes (orbitPolys F orb) → 6 ≤ m := by
-  intro F _ h2 orb horb m₀ S₀ hS₀
+  intro F _ orb horb m₀ S₀ hS₀
   classical
   by_contra hm6
   have hm5 : m₀ ≤ 5 := by omega
   obtain ⟨m, S, hm_le, hcomp, hnonred⟩ :=
     reduce_circuitSeq_nonredundant F (Fin 7) m₀ S₀ (orbitPolys F orb) hS₀
   by_cases hm4 : m ≤ 4
-  · exact subcase_m_le_4 h2 orb horb hm4 S hcomp hnonred
+  · exact subcase_m_le_4 orb horb hm4 S hcomp hnonred
   · have hm5' : m = 5 := by omega
     subst hm5'
     by_cases hdeg2 : ∀ i : Fin 5, (S.q i).totalDegree ≤ 2
-    · exact subcase_deg_le_two h2 orb horb le_rfl S hcomp hnonred hdeg2
+    · exact subcase_deg_le_two orb horb le_rfl S hcomp hnonred hdeg2
     · push Not at hdeg2
       obtain ⟨i_gt, hi_gt⟩ := hdeg2
       let D : ℕ := Finset.univ.sup fun i : Fin 5 => (S.q i).totalDegree
@@ -1890,7 +1890,7 @@ theorem lemma_e13_arbitrary_depth :
         omega
       obtain ⟨hq_ne, hu_ne⟩ := circuitSeq_gate_nonred_bounds S hnonred
       obtain ⟨aff, v, haff_deg, hv_eq, hv_li⟩ :=
-        circuitSeq_linearIndependent_v h2 orb horb S hcomp
+        circuitSeq_linearIndependent_v orb horb S hcomp
       let Q : ℕ → Fin 5 → MvPolynomial (Fin 7) F := fun d i => MvPolynomial.homogeneousComponent d (S.q i)
       have hQ_zero : ∀ d : ℕ, 3 ≤ d → ∀ j : Fin 4, ∑ i : Fin 5, v j i • Q d i = 0 := by
         intro d hd j
@@ -1947,7 +1947,7 @@ theorem lemma_e13_arbitrary_depth :
               Submodule.smul_mem _ _ (Submodule.subset_span (Or.inr ⟨j, rfl⟩))
           · refine Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ ?_
             exact Submodule.span_mono Set.subset_union_left (mem_span_affineSet_of_totalDegree_le_one' (haff_deg j))
-        exact gate_not_in_span_T_of_deg_le_two h2 orb horb S hnonred k hqk2 hqk_mem
+        exact gate_not_in_span_T_of_deg_le_two orb horb S hnonred k hqk2 hqk_mem
       let rDot : (Fin 5 → F) →ₗ[F] F :=
         { toFun := fun w => ∑ k : Fin 5, r k * w k
           map_add' := fun w₁ w₂ => by simp [mul_add, Finset.sum_add_distrib]
@@ -2077,7 +2077,7 @@ theorem lemma_e13_arbitrary_depth :
           simp only [List.mem_cons, List.not_mem_nil, or_false] at horb ⊢
           rcases horb with rfl | rfl | rfl | rfl <;> simp
         have hdimT : Module.finrank F (Submodule.span F (Set.range (orbitFun F orb))) = 4 := by
-          rw [finrank_span_eq_card (orbit_linearIndependent F h2 orb horb5), Fintype.card_fin]
+          rw [finrank_span_eq_card (orbit_linearIndependent F orb horb5), Fintype.card_fin]
         have : Module.Finite F (Submodule.span F (Set.range (orbitFun F orb))) :=
           Module.Finite.span_of_finite F (Set.finite_range _)
         have : Module.Finite F (Submodule.span F (Set.range diff2)) :=
@@ -2288,7 +2288,7 @@ theorem lemma_e13_arbitrary_depth :
         have hsmul_hom : (c₂ • ℓ₁).IsHomogeneous 1 := by
           rw [Algebra.smul_def, MvPolynomial.algebraMap_eq, ← zero_add 1]
           exact (MvPolynomial.isHomogeneous_C (Fin 7) c₂).mul hℓ₁
-        have hfn := congrFun (orbit_no_rank2 F h2 orb horb (fun j => f j) (c₂ • ℓ₁) ℓ₂ hsmul_hom hℓ₂ hsum_T)
+        have hfn := congrFun (orbit_no_rank2 F orb horb (fun j => f j) (c₂ • ℓ₁) ℓ₂ hsmul_hom hℓ₂ hsum_T)
         have hu₂0 : u₂ = 0 := by simp [hu₂_fac, ← hsum_T, hfn]
         exact hu₂_ne hu₂0
       let M₀ := L₀.map (MvPolynomial.homogeneousComponent 1)
@@ -2419,17 +2419,17 @@ theorem lemma_e13_arbitrary_depth :
         simp only [List.mem_cons, List.not_mem_nil, or_false] at horb ⊢
         rcases horb with rfl | rfl | rfl | rfl <;> simp
       have hdim_4 : Module.finrank F (Submodule.span F (Set.range (orbitFun F orb))) = 4 := by
-        rw [finrank_span_eq_card (orbit_linearIndependent F h2 orb horb5), Fintype.card_fin]
+        rw [finrank_span_eq_card (orbit_linearIndependent F orb horb5), Fintype.card_fin]
       omega
 
 /-- **Corollary E.14 (`C_∞ ≥ 6`)** across Orbits `2, 3b, 4, 5` for arbitrary-depth
-    unbounded fan-in arithmetic circuits over EVERY field `F` with `(2 : F) ≠ 0`. -/
+    unbounded fan-in arithmetic circuits over EVERY field `F`. -/
 theorem orbit_e13_c_infty_ge_six :
-    ∀ (F : Type*) [Field F], (2 : F) ≠ 0 →
+    ∀ (F : Type*) [Field F],
       ∀ orb ∈ ([M2Orbit.orbit2, .orbit3b, .orbit4, .orbit5] : List M2Orbit),
         ∀ C : ArithCircuit F (Fin 7), C.computes (orbitPolys F orb) → 6 ≤ C.productCount := by
-  intro F _ h2 orb horb C hC
-  exact lemma_e13_arbitrary_depth F h2 orb horb C.productCount C.toCircuitSeq
+  intro F _ orb horb C hC
+  exact lemma_e13_arbitrary_depth F orb horb C.productCount C.toCircuitSeq
     (C.toCircuitSeq_computes (orbitPolys F orb) hC)
 
 end ArbitraryDepthE13
