@@ -3,9 +3,12 @@
 [![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-blue.svg)](lean-toolchain)
 [![Mathlib4 v4.36.0](https://img.shields.io/badge/Mathlib4-v4.36.0-informational.svg)](lake-manifest.json)
 [![Kernel: 0 sorry | standard axioms](https://img.shields.io/badge/Kernel-0%20sorry%20%7C%20standard%20axioms-brightgreen.svg)](scripts/check_axioms.lean)
+[![CI: Verify Lean 4 & Python](https://github.com/kpcpark/unbounded-fanin-m2/actions/workflows/verify.yml/badge.svg)](https://github.com/kpcpark/unbounded-fanin-m2/actions/workflows/verify.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-Formally verified in **Lean 4.36.0 + Mathlib4** (`0 sorry`, strictly standard axioms `[propext, Classical.choice, Quot.sound]`) alongside an exact pure-stdlib Python symbolic companion (`max_abs_error = 0`, `14/14` `pytest` checks) and a standalone LaTeX manuscript resolving the open problem on $2 \times 2$ matrix multiplication $`M_2`$ posed by Yuval Spiizer in [*Partial Homogenization and the Structure of Optimal Algebraic Algorithms*](https://arxiv.org/abs/2611.23622) (`arXiv:2611.23622v1`, Section 3 / Theorem 1.6 / Corollary E.17): proving $`C_\infty(M_2) = 7`$ for arbitrary-depth, unbounded fan-in division-free arithmetic circuits over **every field $F$**, in every characteristic (all characteristic-0 fields $\mathbb{Q}, \mathbb{R}, \mathbb{C}$, every odd-characteristic field, and every characteristic-2 field including $`\mathbb{F}_2`$).
+**Authors:** Yoon-Jong Lee (Independent Researcher) and Yuval Spiizer (Tel Aviv University).
+
+Formally verified in **Lean 4.36.0 + Mathlib4** (`0 sorry`, strictly standard axioms `[propext, Classical.choice, Quot.sound]`, `14,651` lines across 7 modules plus root barrel) alongside an exact pure-stdlib Python symbolic companion (`max_abs_error = 0`, `14/14` `pytest` checks) and a standalone LaTeX manuscript resolving the open problem on $2 \times 2$ matrix multiplication $`M_2`$ posed by Yuval Spiizer in [*Partial Homogenization and the Structure of Optimal Algebraic Algorithms*](https://arxiv.org/abs/2611.23622) (`arXiv:2611.23622v1`, Section 3 / Theorem 1.6 / Corollary E.17): proving $`C_\infty(M_2) = 7`$ for arbitrary-depth, unbounded fan-in division-free arithmetic circuits over **every field $F$**, in every characteristic (all characteristic-0 fields $\mathbb{Q}, \mathbb{R}, \mathbb{C}$, every odd-characteristic field, and every characteristic-2 field including $`\mathbb{F}_2`$).
 
 Companion work on division algebras ($`C_\infty(D \oplus \psi) \ge (d+1) + C_\infty(\psi)`$ and $`C_\infty(\mathbb{C}^c) = 3c`$): [`kpcpark/unbounded-fanin-divalg`](https://github.com/kpcpark/unbounded-fanin-divalg) (Concept DOI [`doi:10.5281/zenodo.24604175`](https://doi.org/10.5281/zenodo.24604175)).
 
@@ -31,7 +34,7 @@ Let $`C_\infty(\phi)`$ denote the minimum number of product gates (of arbitrary 
 2. **Characteristic-General `Lemma E.13` without Power Series:** Replaces Spiizer's formal power-series logarithm and Newton identities (dividing by $1,\dots,D-3$, restricted to $`\mathrm{char}(F)=0`$) with polynomial substitution $`\psi(z) = t\pi(z) + u v_1`$ (`psiHom`) and `Polynomial.roots`, extending arbitrary-depth `Lemma E.13` to **every field**.
 3. **Uniform $`C_2 \ge 6`$ without Cauchy–Binet:** Combines an idempotent-projection proof of Strassen's 1983 commutator rank bound with UFD zero-kernel support confinement (`pure_B_ufd_confinement`) and explicit $3 \times 3$ pure-cube Hessian minors.
 4. **Closing the Singular-Line Obstruction on `Orbit 3a` ($`a_{11} + b_{22} = 0`$):** On Orbit 3a, $`c_{12} = a_{11}(b_{12}-a_{12}) = xy`$ places a nonzero rank-2 bilinear form in the output span, invalidating `Lemma E.13`. Using $3 \times 3$ minors (`orbit3a_unique_rank2_line`) to isolate $xy$ as the unique rank $\le 2$ line, we freeze non-`xy` top factors via `psiHom` and eliminate $xy$-entangled cases across $D \le 2$, $D=3,4$, and $D \ge 5$ via weighted homogeneity ($w(x)=w(y)=1, w(z')=2$) plus the rank-4 section at $x=y=0$.
-5. **Characteristic-2 Completion (`Lemmas 3.2` and `6.2`, contributed by Yuval Spiizer):** The hypothesis $(2 : F) \neq 0$ enters the proof at only two steps—Orbit 3b's minor $`2\alpha_0^3`$ and Orbit 3a's $D=4, (2,2)$ splitting $`L_{k,i} = \tfrac{1}{2} S_L \pm \delta_k`$. Splitting on $(2 : F) = 0$ at those two points and applying 5-point evaluation (`orbit3b_g0_eq_zero_of_rank2`) and the characteristic-free identity $`(L_{k,1} - L_{t,1})(L_{k,2} - L_{t,1}) = L_{k,1}L_{k,2} - L_{t,1}L_{t,2}`$ (`d4_m_other_0_22_diff_prod`, `orbit3a_d4_22_close_char_two`) extends $`C_\infty(M_2) = 7`$ to every field, including $`\mathbb{F}_2`$.
+5. **Characteristic-2 Completion (`Lemmas 3.2` and `6.2`, contributed by Y. Spiizer in v2):** The hypothesis $(2 : F) \neq 0$ enters the proof at only two steps—Orbit 3b's minor $`2\alpha_0^3`$ and Orbit 3a's $D=4, (2,2)$ splitting $`L_{k,i} = \tfrac{1}{2} S_L \pm \delta_k`$. Splitting on $(2 : F) = 0$ at those two points and applying 5-point evaluation (`orbit3b_g0_eq_zero_of_rank2`) and the characteristic-free identity $`(L_{k,1} - L_{t,1})(L_{k,2} - L_{t,1}) = L_{k,1}L_{k,2} - L_{t,1}L_{t,2}`$ (`d4_m_other_0_22_diff_prod`, `orbit3a_d4_22_close_char_two`) extends $`C_\infty(M_2) = 7`$ to every field, including $`\mathbb{F}_2`$.
 
 ### Honest Scope Boundaries
 - **Characteristic 2 ($`\mathbb{F}_2`$):** **Resolved** for exact formal polynomial circuits (`m2_unbounded_fanin_exact_char_two`, `m2_unbounded_fanin_exact_F2`). This concerns formal polynomial identities; circuits that only agree as functions on $`\mathbb{F}_q^8`$ (where $x^q = x$ may be used) form a different model to which it does not apply.
@@ -44,6 +47,8 @@ Let $`C_\infty(\phi)`$ denote the minimum number of product gates (of arbitrary 
 
 ```text
 unbounded-fanin-m2/
+├── .github/workflows/
+│   └── verify.yml                       # CI: cache get, lake build, check_axioms, sequential leanchecker, pytest
 ├── lean-toolchain                       # leanprover/lean4:v4.36.0
 ├── lakefile.toml                        # Lake project targeting UnboundedFanInM2 (pinned mathlib4 v4.36.0)
 ├── lake-manifest.json                   # Locked transitive commits (mathlib rev fc4f59e577...)
@@ -57,7 +62,7 @@ unbounded-fanin-m2/
 │   ├── PartialHomogE13.lean             # psiHom polynomial uniqueness & arbitrary-depth Lemma E.13 (all fields)
 │   └── M2Orbit3aAndMain.lean            # Orbit 3a (incl. Lemma 6.2 char-2), Strassen UB, & C_infty(M_2)=7 (all fields)
 ├── scripts/
-│   └── check_axioms.lean                # #print axioms audit across 24 key exported theorems
+│   └── check_axioms.lean                # Fail-closed Lean.collectAxioms audit across 24 exported declarations
 ├── verify/
 │   ├── unbounded_fanin_verify.py        # Base pure-stdlib polynomial & ArithCircuit engine
 │   ├── m2_unbounded_fanin_verify.py     # Pure-stdlib M_2 / 6-orbit / Orbit 3a / char-2 exact verifier
@@ -70,20 +75,33 @@ unbounded-fanin-m2/
 └── CITATION.cff                         # Machine-readable citation metadata
 ```
 
-Every theorem uses **only the three standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry` placeholders, zero `native_decide`, and zero custom axioms.
+Every theorem uses **only the three standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry` placeholders, zero `unsafe` declarations, zero `native_decide`, and zero custom axioms (`14,651` lines total across 7 modules under `UnboundedFanInM2/` plus `UnboundedFanInM2.lean`).
 
 ---
 
 ## 3. Reproducing the Verification
 
 ### Lean 4.36.0 Kernel Check
-Install [elan](https://github.com/leanprover/elan), fetch prebuilt Mathlib4 oleans, build the library, and verify axioms:
+Install [elan](https://github.com/leanprover/elan), fetch prebuilt Mathlib4 oleans, build the library, run the fail-closed `Lean.collectAxioms` check, and replay every module sequentially through the toolchain-bundled `leanchecker`:
 
 ```bash
 lake exe cache get
 lake build
 lake env lean scripts/check_axioms.lean
+for mod in \
+  UnboundedFanInM2.Model \
+  UnboundedFanInM2.Elimination \
+  UnboundedFanInM2.M2Orbits \
+  UnboundedFanInM2.M2HessianAndOrbit1 \
+  UnboundedFanInM2.M2QuadraticRank \
+  UnboundedFanInM2.PartialHomogE13 \
+  UnboundedFanInM2.M2Orbit3aAndMain \
+  UnboundedFanInM2; do
+  lake env leanchecker -v "$mod"
+done
 ```
+
+The same pipeline (plus the Python verification suite below) is configured in [`.github/workflows/verify.yml`](.github/workflows/verify.yml).
 
 ### Exact Symbolic Python Companion (Pure Standard Library)
 Requires Python 3.10+ (plus `pytest` for the test suite):
@@ -105,13 +123,20 @@ What `verify/` checks with exact rational (`Fraction`) and finite-field (`GF(2)`
 
 ## 4. AI-Assistance and Methodology Disclosure
 
-In the interest of complete scholarly transparency regarding attribution: the initial characteristic `≠ 2` proof discovery and technical constructions, subcase analyses (including the characteristic-general `psiHom` replacement for formal logarithms and the Orbit 3a weighted-homogeneity branches), the Lean 4.36.0 + Mathlib4 formalization, the companion Python exact symbolic verifier, and the drafting of the manuscript text (`paper/main.tex`) were predominantly generated by AI systems orchestrated and directed by the author. The human author selected the target open problems from `arXiv:2611.23622v1`, steered the overall orbit classification and characteristic-general proof architecture, audited the formalization of `Definition A.1` and every exported theorem statement against the literature, and enforced scope boundaries and consistency checks across both proof systems. The characteristic-2 extension (`Lemmas 3.2` and `6.2`), its Lean 4 formalization, the dimension-3 prose fix in `Theorem 6.3`, and the formal-vs-functional finite-field remark were contributed by Yuval Spiizer and independently audited and verified locally. **All mathematical claims and theorems presented in `paper/main.tex` are independently and deterministically verified** by the Lean 4.36.0 kernel (typechecking against `mathlib4 v4.36.0` using only `propext`, `Classical.choice`, and `Quot.sound`, with zero `sorry`s) and the standalone exact Python symbolic verifier.
+In the interest of complete scholarly transparency regarding attribution and authorship roles across versions:
+
+- **Initial characteristic `≠ 2` version (v1, first author — Yoon-Jong Lee):** The detailed proof discovery and technical constructions for `char(F) ≠ 2` (including the characteristic-general `psiHom` replacement for formal power-series logarithms and the Orbit 3a weighted-homogeneity branches), the initial Lean 4.36.0 + Mathlib4 formalization, the initial companion Python exact symbolic verifier, and the drafting of the v1 manuscript text (`paper/main.tex`) were predominantly generated by AI systems orchestrated and directed by the first author. The first author selected the target open problems from `arXiv:2611.23622v1`, steered the overall orbit classification and characteristic-general proof architecture, audited the formalization of `Definition A.1` and every exported theorem statement against the literature, and enforced scope boundaries and consistency checks across both proof systems.
+- **Characteristic-2 extension (v2, second author — Yuval Spiizer):** Following review of the initial v1 manuscript and formalization, the second author identified that `(2 : F) ≠ 0` was consumed at only two steps, contributed the characteristic-2 branch lemmas (`Lemmas 3.2` and `6.2`) together with their Lean 4 formalizations extending $`C_\infty(M_2) = 7`$ to every field, corrected the dimension-3 quotient prose argument in the $`\lvert K_{\mathrm{top}} \rvert \le 4`$ subcase of `Theorem 6.3`, and added the formal-polynomial versus finite-field function clarification in `Remark 8.1`. The first author then integrated these characteristic-2 contributions, extended the companion Python symbolic verifier with the corresponding characteristic-2 tests, and independently re-verified the full Lean 4 build and manuscript.
+
+**All mathematical claims and theorems presented in `paper/main.tex` are independently and deterministically verified** by the Lean 4.36.0 kernel (typechecking against `mathlib4 v4.36.0` using strictly `propext`, `Classical.choice`, and `Quot.sound`, with zero `sorry` placeholders) and the standalone exact Python symbolic verifier.
 
 ---
 
 ## 5. Citation
 
+- **Authors:** Yoon-Jong Lee (Independent Researcher) and Yuval Spiizer (Tel Aviv University)
+- **Version:** `v2.0.0` (December 2026; extends `v1.1.0` to every field including characteristic 2)
 - **Repository:** `https://github.com/kpcpark/unbounded-fanin-m2`
-- **Archival DOI (v1.1.0):** `https://doi.org/10.5281/zenodo.24657434` (Concept DOI, all versions: `https://doi.org/10.5281/zenodo.24625928`)
+- **Zenodo Concept DOI (all versions):** `https://doi.org/10.5281/zenodo.24625928` *(prior `v1.1.0` characteristic `≠ 2` archive: `https://doi.org/10.5281/zenodo.24657434`; the `v2.0.0` version DOI will resolve under the same Concept DOI upon release)*
 - **Companion Paper (`C_∞(C^c) = 3c` Concept DOI):** `https://doi.org/10.5281/zenodo.24604175`
 - **Primary Open-Problem Source:** Yuval Spiizer, *Partial Homogenization and the Structure of Optimal Algebraic Algorithms*, `arXiv:2611.23622v1` (2026).
