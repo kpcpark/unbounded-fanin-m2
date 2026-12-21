@@ -2,6 +2,7 @@
 
 [![Lean 4](https://img.shields.io/badge/Lean-v4.36.0-blue.svg)](lean-toolchain)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![VeriCrate](https://vericrate.pages.dev/badge/unbounded-fanin-m2.svg)](https://vericrate.pages.dev/registry/unbounded-fanin-m2)
 
 This repository contains the complete **Lean 4.36.0 + Mathlib4 formalization**, **exact zero-error Python symbolic companion**, and **standalone LaTeX manuscript** resolving the open problem on $2 \times 2$ matrix multiplication $M_2$ posed by Yuval Spiizer in [*Partial Homogenization and the Structure of Optimal Algebraic Algorithms*](https://arxiv.org/abs/2611.23622) (`arXiv:2611.23622v1`, Section 3 / Theorem 1.6 / Corollary E.17): proving $C_\infty(M_2) = 7$ for arbitrary-depth, unbounded fan-in division-free arithmetic circuits over **every field $F$ with $(2 : F) \neq 0$** (subsuming all characteristic-0 fields $\mathbb{Q}, \mathbb{R}, \mathbb{C}$ as well as every odd-characteristic field).
 
