@@ -549,7 +549,7 @@ and recovers $c_{11} = M_1 + M_4 - M_5 + M_7$, $c_{12} = M_3 + M_5$, $c_{21} = M
   P_6 &= -a_{11} a_{22}, &
   P_7 &= -b_{21}(a_{22} - a_{12} + b_{11}),
 \end{align*}
-computes $c_{11} = -P_3 + P_6 + P_7$, $c_{12} = P_1 + P_6$, $c_{21} = -P_3 + P_4 + P_6$, and $c_{22} = P_5 + P_6$ identically over every field $F$ (matching row-swapped Strassen $A \mapsto \begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}A$ where $(a_{11}+b_{22})$ kills the $7$th product).
+computes $c_{11} = -P_3 + P_6 + P_7$, $c_{12} = P_1 + P_6$, $c_{21} = -P_3 + P_4 + P_6$, and $c_{22} = P_5 + P_6$ identically over every field $F$ (matching row-swapped Algorithm~$\mathcal{M}$ of~\cite[Theorem~1.6]{Spiizer2026} under $A \mapsto \begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}A$, where $(a_{11}+b_{22})$ kills the product~$P_2$).
 \end{proof}
 
 \begin{proof}[Proof of Theorems~\ref{thm:main_char_ne2}, \ref{thm:orbits}, and Corollaries~\ref{cor:char_zero}, \ref{cor:char_two}]
@@ -597,7 +597,7 @@ Because every theorem statement and proof step is compiled and checked determini
 \begin{remark}[Honest Model and Characteristic Boundaries]\label{rem:limits}
 Theorem~\ref{thm:main_char_ne2} establishes $\Cinf(M_2) = 7$ strictly for \emph{exact}, \emph{division-free} arithmetic circuits ($\mathrm{Definition~A.1}$) over every field $F$, in every characteristic. It concerns formal polynomial identities; circuits that need only agree as functions on $\F_q^8$ (where $x^q = x$ may be used) form a different model to which it does not apply. Three natural extensions remain open:
 \begin{enumerate}
-  \item \textbf{Exactness on Orbits~$3\mathrm{b}, 4, 5$:} Over every field, we prove $6 \le \Cinf(\mathrm{Orbit}~k) \le 7$ for $k \in \{3\mathrm{b}, 4, 5\}$. Because all factors of optimal $7$-product bilinear schemes ($\mathrm{Strassen}$, $\mathcal{M}$, $\mathcal{R}_I$, $\mathrm{Waksman}$) lie strictly in Orbits~$1, 2, 3\mathrm{a}$, determining whether Orbits~$3\mathrm{b}, 4, 5$ actually require $7$ products in $\Cinf$ remains open.
+  \item \textbf{Exactness on Orbits~$3\mathrm{b}, 4, 5$:} Over every field, we prove $6 \le \Cinf(\mathrm{Orbit}~k) \le 7$ for $k \in \{3\mathrm{b}, 4, 5\}$. Because all factors of optimal $7$-product quadratic schemes ($\mathrm{Strassen}$, $\mathcal{M}$, $\mathcal{R}_I$, $\mathrm{Waksman}$) lie strictly in Orbits~$1, 2, 3\mathrm{a}$, determining whether Orbits~$3\mathrm{b}, 4, 5$ actually require $7$ products in $\Cinf$ remains open.
   \item \textbf{Division gates (Lemma~B.3):} Extending $\Cinf(M_2) = 7$ when division gates are allowed remains open.
   \item \textbf{Larger matrix multiplication ($M_n$, $n \ge 3$) and border rank:} Neither $M_3$ unbounded fan-in complexity nor approximate/border complexity (where $M_2|_{a_{22}=0}$ drops to $5$ multiplications~\cite{BiniEtAl1979}) is implied by Theorem~\ref{thm:main_char_ne2}.
 \end{enumerate}

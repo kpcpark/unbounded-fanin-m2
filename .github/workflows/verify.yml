@@ -10,7 +10,7 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -42,6 +42,12 @@ jobs:
       - name: Required olean kernel replay (toolchain-bundled leanchecker, sequential per module)
         shell: bash
         run: |
+          # Replay each of the 7 implementation modules sequentially.
+          # Bare root module `UnboundedFanInM2` is omitted here because Lean 4.36.0
+          # `leanchecker` expands module prefixes (`target.isPrefixOf m`) and replays
+          # all 8 modules concurrently, exhausting 16 GB runners; the 45-line root
+          # barrel only bundles `main_theorems_summary` from theorems already replayed
+          # below and is verified by `lake build` and `scripts/check_axioms.lean`.
           for mod in \
             UnboundedFanInM2.Model \
             UnboundedFanInM2.Elimination \
@@ -49,8 +55,7 @@ jobs:
             UnboundedFanInM2.M2HessianAndOrbit1 \
             UnboundedFanInM2.M2QuadraticRank \
             UnboundedFanInM2.PartialHomogE13 \
-            UnboundedFanInM2.M2Orbit3aAndMain \
-            UnboundedFanInM2; do
+            UnboundedFanInM2.M2Orbit3aAndMain; do
             echo "=== leanchecker: $mod ==="
             lake env leanchecker -v "$mod"
           done
