@@ -138,7 +138,8 @@ In the interest of complete scholarly transparency regarding attribution and aut
 - **Authors:** Yoon-Jong Lee (Independent Researcher; ORCID: `https://orcid.org/0009-0003-8085-8815`) and Yuval Spiizer (Tel Aviv University)
 - **Version:** `v2.0.0` (December 2026; extends `v1.1.0` to every field including characteristic 2)
 - **Repository:** `https://github.com/kpcpark/unbounded-fanin-m2`
-- **Zenodo Concept DOI (all versions):** `https://doi.org/10.5281/zenodo.24625928` *(prior `v1.1.0` characteristic `≠ 2` archive: `https://doi.org/10.5281/zenodo.24657434`; the `v2.0.0` version DOI will resolve under the same Concept DOI upon release)*
+- **Zenodo Concept DOI (all versions):** `https://doi.org/10.5281/zenodo.24625928`
+- **Zenodo Version DOI (`v2.0.0`):** `https://doi.org/10.5281/zenodo.25723781` *(prior `v1.1.0` characteristic `≠ 2` archive: `https://doi.org/10.5281/zenodo.24657434`)*
 - **Companion Paper (`C_∞(C^c) = 3c` Concept DOI):** `https://doi.org/10.5281/zenodo.24604175`
 - **Primary Open-Problem Source:** Yuval Spiizer, *Partial Homogenization and the Structure of Optimal Algebraic Algorithms*, `arXiv:2611.23622v1` (2026).
 

@@ -16,8 +16,11 @@ version: "2.0.0"
 license: MIT
 repository-code: "https://github.com/kpcpark/unbounded-fanin-m2"
 url: "https://github.com/kpcpark/unbounded-fanin-m2"
-doi: "10.5281/zenodo.24625928"
+doi: "10.5281/zenodo.25723781"
 identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25723781"
+    description: "Zenodo Version DOI (v2.0.0, every field)"
   - type: doi
     value: "10.5281/zenodo.24625928"
     description: "Zenodo Concept DOI (all versions)"
