@@ -1,6 +1,6 @@
 """
 Standalone deterministic pytest verification & adversarial stress-test suite for
-`m2_unbounded_fanin_verify.py` (accompanying `C_infty(M_2) = 7` over `char(F) != 2`).
+`m2_unbounded_fanin_verify.py` (accompanying `C_infty(M_2) = 7` over every field `F`).
 """
 from __future__ import annotations
 
@@ -231,6 +231,31 @@ def test_orbit3a_d3_d4_d5_d6_obstructions_and_adversarial_e18() -> None:
     assert adv["elim_exact"] is True
 
 
+def test_char2_lemma_3_2_orbit3b_exhaustive_f2_and_five_point_obstruction() -> None:
+    res = mv.verify_char2_branch_lemmas()
+    assert res["lemma32_passed"] is True
+    assert res["lemma32_orbit3b_f0_matches_f2"] is True
+    assert res["lemma32_f2_exhaustive_pairs"] == 16384
+    assert res["lemma32_f2_five_point_solutions"] == 0
+    assert res["lemma32_five_point_eval_fields"] == {
+        "Q": True,
+        "F2": True,
+        "F3": True,
+        "F5": True,
+    }
+
+
+def test_char2_lemma_6_2_orbit3a_d4_22_diff_prod_and_quotient_dim3() -> None:
+    res = mv.verify_char2_branch_lemmas()
+    assert res["lemma62_passed"] is True
+    for flabel in ("Q", "F2", "F3", "F5"):
+        info = res["lemma62_fields"][flabel]
+        assert info["deg_diff_le_2"] is True
+        assert info["hom2_diff_prod_exact"] is True
+        assert info["orbit3a_mod_xy_dim"] == 3
+        assert info["passed"] is True
+
+
 def test_run_all_m2_verifications_master() -> None:
     res = mv.run_all_m2_verifications()
     assert res["all_passed"] is True
@@ -240,3 +265,4 @@ def test_run_all_m2_verifications_master() -> None:
     assert res["single_minor_pure_cubes"]["passed"] is True
     assert res["strassen_commutator_and_f2_c2"]["passed"] is True
     assert res["psi_and_orbit3a_obstructions"]["passed"] is True
+    assert res["char2_branch_lemmas"]["passed"] is True

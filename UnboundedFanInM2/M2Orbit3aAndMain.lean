@@ -7,9 +7,10 @@ import Mathlib.RingTheory.MvPolynomial.WeightedHomogeneous
 Resolving the open `C_∞(M_2) ∈ {6, 7}` problem of `arXiv:2611.23622v1` (*Partial Homogenization and the Structure of
 Optimal Algebraic Algorithms*, Section 3 / Theorem 1.6 / Corollary E.17):
 1. `orbit3a_unbounded_fanin_lb`: arbitrary-depth `6 ≤ C.productCount` on Orbit 3a (`a_11 + b_22 = 0`) over every
-   field `F` with `(2 : F) ≠ 0`, closing `xy ∤ Π` and `xy ∣ Π` (`D = 2, 3, 4` and `D ≥ 5` with `w(x)=w(y)=1, w(z')=2`).
+   field `F`, closing `xy ∤ Π` and `xy ∣ Π` (`D = 2, 3, 4` and `D ≥ 5` with `w(x)=w(y)=1, w(z')=2`).
 2. `m2_strassen_upper_bound`: explicit 7-product `ArithCircuit` over EVERY `[Field F]` (including `char(F) = 2`).
-3. `m2_unbounded_fanin_lb_char_ne_two`, `m2_unbounded_fanin_exact_char_ne_two` (`(2 : F) ≠ 0`), and
+3. `m2_unbounded_fanin_lb`, `m2_unbounded_fanin_exact` (every field), `..._char_two`, `..._F2`,
+   `m2_unbounded_fanin_lb_char_ne_two`, `m2_unbounded_fanin_exact_char_ne_two` (`(2 : F) ≠ 0`), and
    `m2_unbounded_fanin_exact_char_zero` (`[CharZero F]`): `C_∞(M_2) = 7`.
 -/
 
@@ -199,7 +200,7 @@ private lemma orbit3aCoordFun_isHomogeneous_two (F : Type*) [CommRing F] (k : Fi
   · exact (hm 2 4).add (hm 3 6)
   · exact (hm 2 5).sub (hm 3 0)
 
-private lemma orbit3aCoord_linearIndependent {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) :
+private lemma orbit3aCoord_linearIndependent {F : Type*} [Field F] :
     LinearIndependent F (orbit3aCoordFun F) := by
   rw [Fintype.linearIndependent_iff]
   intro c hc
@@ -210,7 +211,7 @@ private lemma orbit3aCoord_linearIndependent {F : Type*} [Field F] (h2 : (2 : F)
   have h0 : ∑ k : Fin 4, c k • orbitFun F .orbit3a k = 0 :=
     (orbit3aCoordEquiv F).injective (hc'.trans (map_zero _).symm)
   exact Fintype.linearIndependent_iff.mp
-    (orbit_linearIndependent F h2 .orbit3a (by simp)) c h0
+    (orbit_linearIndependent F .orbit3a (by simp)) c h0
 
 private lemma orbit3aCoord_unique_rank2_line {F : Type*} [Field F]
     (g : Fin 4 → F) (ℓ₁ ℓ₂ : MvPolynomial (Fin 7) F)
@@ -226,13 +227,13 @@ private lemma orbit3aCoord_unique_rank2_line {F : Type*} [Field F]
   exact orbit3a_unique_rank2_line F g _ _
     (orbit3aCoordEquiv_symm_isHomogeneous h₁) (orbit3aCoordEquiv_symm_isHomogeneous h₂) heq'
 
-private lemma orbit3aCoord_c2_ge_six {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
+private lemma orbit3aCoord_c2_ge_six {F : Type*} [Field F]
     (ℓ m : Fin 5 → MvPolynomial (Fin 7) F)
     (hℓm : ∀ k, (ℓ k).IsHomogeneous 1 ∧ (m k).IsHomogeneous 1)
     (hspan : ∀ j : Fin 4, orbit3aCoordFun F j ∈ Submodule.span F (Set.range fun k => ℓ k * m k)) :
     False := by
   let ψ := (orbit3aCoordEquiv F).symm
-  refine orbit_c2_ge_six F h2 .orbit3a (by simp)
+  refine orbit_c2_ge_six F .orbit3a (by simp)
     ⟨fun k => ψ (ℓ k), fun k => ψ (m k), fun k =>
       ⟨orbit3aCoordEquiv_symm_isHomogeneous (hℓm k).1,
        orbit3aCoordEquiv_symm_isHomogeneous (hℓm k).2⟩,
@@ -1246,7 +1247,7 @@ private lemma orbit3a_coord_gate_nonred_bounds {F : Type*} [Field F] {m : ℕ}
   rw [← S.q_eq i] at hprod
   exact (hq i).1 hprod
 
-private lemma orbit3a_coord_linearIndependent_v {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
+private lemma orbit3a_coord_linearIndependent_v {F : Type*} [Field F]
     {m : ℕ} (S : CircuitSeq F (Fin 7) m) (hcomp : S.computes (List.ofFn (orbit3aCoordFun F))) :
     ∃ (aff : Fin 4 → MvPolynomial (Fin 7) F) (v : Fin 4 → Fin m → F),
       (∀ j, (aff j).totalDegree ≤ 1) ∧
@@ -1294,7 +1295,7 @@ private lemma orbit3a_coord_linearIndependent_v {F : Type*} [Field F] (h2 : (2 :
     change _ ∈ MvPolynomial.homogeneousSubmodule (Fin 7) F 2
     exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (orbit3aCoordFun_isHomogeneous_two F j)
   rw [MvPolynomial.homogeneousComponent_eq_self hhom2] at hhom2_zero
-  exact Fintype.linearIndependent_iff.mp (orbit3aCoord_linearIndependent h2) c hhom2_zero
+  exact Fintype.linearIndependent_iff.mp (orbit3aCoord_linearIndependent) c hhom2_zero
 
 private lemma deg_two_gate_factor_hom2 {F : Type*} [Field F] {m : ℕ}
     (S : CircuitSeq F (Fin 7) m)
@@ -1328,7 +1329,7 @@ private lemma deg_two_gate_factor_hom2 {F : Type*} [Field F] {m : ℕ}
     MvPolynomial.homogeneousComponent_isHomogeneous 1 _,
     MvPolynomial.homogeneousComponent_isHomogeneous 1 _, htop⟩
 
-private lemma orbit3a_subcase_deg_le_two {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
+private lemma orbit3a_subcase_deg_le_two {F : Type*} [Field F]
     {m : ℕ} (hm : m ≤ 5) (S : CircuitSeq F (Fin 7) m)
     (hcomp : S.computes (List.ofFn (orbit3aCoordFun F)))
     (hnonred : ∀ i : Fin m, S.q i ∉ Submodule.span F (affineSet F (Fin 7) ∪ {x | ∃ j < i, S.q j = x}))
@@ -1338,7 +1339,7 @@ private lemma orbit3a_subcase_deg_le_two {F : Type*} [Field F] (h2 : (2 : F) ≠
     deg_two_gate_factor_hom2 S hnonred hq_ne hu_ne i (hdeg2 i)
   let ℓ : Fin 5 → MvPolynomial (Fin 7) F := fun k => if hk : (k : ℕ) < m then ℓg ⟨k, hk⟩ else 0
   let r_m : Fin 5 → MvPolynomial (Fin 7) F := fun k => if hk : (k : ℕ) < m then mg ⟨k, hk⟩ else 0
-  refine orbit3aCoord_c2_ge_six h2 ℓ r_m (fun k => ?_) (fun j => ?_)
+  refine orbit3aCoord_c2_ge_six ℓ r_m (fun k => ?_) (fun j => ?_)
   · dsimp only [ℓ, r_m]; split_ifs with hk
     · exact ⟨(hℓmg ⟨k, hk⟩).1, (hℓmg ⟨k, hk⟩).2.1⟩
     · exact ⟨MvPolynomial.isHomogeneous_zero _ _ _, MvPolynomial.isHomogeneous_zero _ _ _⟩
@@ -1357,14 +1358,14 @@ private lemma orbit3a_subcase_deg_le_two {F : Type*} [Field F] (h2 : (2 : F) ≠
       refine Submodule.subset_span ⟨⟨i, hi5⟩, ?_⟩
       dsimp only [ℓ, r_m]; split_ifs with h <;> [exact (hℓmg i).2.2.symm; exact absurd i.isLt h]
 
-private lemma orbit3a_subcase_m_le_4 {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
+private lemma orbit3a_subcase_m_le_4 {F : Type*} [Field F]
     {m : ℕ} (hm4 : m ≤ 4) (S : CircuitSeq F (Fin 7) m)
     (hcomp : S.computes (List.ofFn (orbit3aCoordFun F)))
     (hnonred : ∀ i : Fin m, S.q i ∉ Submodule.span F (affineSet F (Fin 7) ∪ {x | ∃ j < i, S.q j = x})) :
     False := by
   classical
   by_cases hdeg2 : ∀ i : Fin m, (S.q i).totalDegree ≤ 2
-  · exact orbit3a_subcase_deg_le_two h2 (by omega) S hcomp hnonred hdeg2
+  · exact orbit3a_subcase_deg_le_two (by omega) S hcomp hnonred hdeg2
   · push Not at hdeg2
     obtain ⟨i₀, hi₀⟩ := hdeg2
     let D : ℕ := Finset.univ.sup fun i : Fin m => (S.q i).totalDegree
@@ -1375,7 +1376,7 @@ private lemma orbit3a_subcase_m_le_4 {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
       have := Finset.le_sup (f := fun i : Fin m => (S.q i).totalDegree) (Finset.mem_univ i₀)
       omega
     obtain ⟨hq_ne, _⟩ := orbit3a_coord_gate_nonred_bounds S hnonred
-    obtain ⟨aff, v, haff_deg, hv_eq, hv_li⟩ := orbit3a_coord_linearIndependent_v h2 S hcomp
+    obtain ⟨aff, v, haff_deg, hv_eq, hv_li⟩ := orbit3a_coord_linearIndependent_v S hcomp
     let Q_D : Fin m → MvPolynomial (Fin 7) F := fun i => MvPolynomial.homogeneousComponent D (S.q i)
     have hQ_zero : ∀ j : Fin 4, ∑ i : Fin m, v j i • Q_D i = 0 := fun j => by
       have h0T := MvPolynomial.homogeneousComponent_eq_zero D (orbit3aCoordFun F j)
@@ -1987,6 +1988,63 @@ private lemma d4_m_other_0_22_diff {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
       ((d₀1 + d₀2) • (MvPolynomial.X 0 * MvPolynomial.X 1) + L₀1 * L₀2) =
       (d_k1 + d_k2 - d₀1 - d₀2) • (MvPolynomial.X 0 * MvPolynomial.X 1) + (L_k1 * L_k2 - L₀1 * L₀2) by
     simp only [sub_smul, add_smul]; abel, hmul_sub, ← sub_eq_add_neg]
+
+/-- **Characteristic-free hom₂ identity for subcase `D = 4`, `(v_x, v_y) = (2, 2)`** (used in the
+    characteristic-2 branch, Lemma 6.2(1) in the paper). If `hom₃` of the difference vanishes then
+    `L_{k,1} + L_{k,2} = L_{0,1} + L_{0,2}`, and hence
+    `L_{k,1} L_{k,2} - L_{0,1} L_{0,2} = (L_{k,1} - L_{0,1}) (L_{k,2} - L_{0,1})`; no division by `2`. -/
+private lemma d4_m_other_0_22_diff_prod {F : Type*} [Field F]
+    {L_k1 L_k2 L₀1 L₀2 : MvPolynomial (Fin 7) F}
+    (hLk1 : L_k1.IsHomogeneous 1) (hLk2 : L_k2.IsHomogeneous 1)
+    (hL₀1 : L₀1.IsHomogeneous 1) (hL₀2 : L₀2.IsHomogeneous 1)
+    {d_k1 d_k2 d₀1 d₀2 : F}
+    (hdiff : ((MvPolynomial.X 0 * MvPolynomial.X 1 + L_k1 + MvPolynomial.C d_k1) *
+      (MvPolynomial.X 0 * MvPolynomial.X 1 + L_k2 + MvPolynomial.C d_k2) -
+      (MvPolynomial.X 0 * MvPolynomial.X 1 + L₀1 + MvPolynomial.C d₀1) *
+      (MvPolynomial.X 0 * MvPolynomial.X 1 + L₀2 + MvPolynomial.C d₀2)).totalDegree ≤ 2) :
+    MvPolynomial.homogeneousComponent 2
+      ((MvPolynomial.X 0 * MvPolynomial.X 1 + L_k1 + MvPolynomial.C d_k1) *
+       (MvPolynomial.X 0 * MvPolynomial.X 1 + L_k2 + MvPolynomial.C d_k2) -
+       (MvPolynomial.X 0 * MvPolynomial.X 1 + L₀1 + MvPolynomial.C d₀1) *
+       (MvPolynomial.X 0 * MvPolynomial.X 1 + L₀2 + MvPolynomial.C d₀2)) =
+      (d_k1 + d_k2 - d₀1 - d₀2) • (MvPolynomial.X 0 * MvPolynomial.X 1) +
+        (L_k1 - L₀1) * (L_k2 - L₀1) := by
+  let xy : MvPolynomial (Fin 7) F := MvPolynomial.X 0 * MvPolynomial.X 1
+  have hxy : xy.IsHomogeneous 2 := (MvPolynomial.isHomogeneous_X F 0).mul (MvPolynomial.isHomogeneous_X F 1)
+  have hxy_ne : xy ≠ 0 := mul_ne_zero (MvPolynomial.X_ne_zero 0) (MvPolynomial.X_ne_zero 1)
+  have hexp : ∀ (L1 L2 : MvPolynomial (Fin 7) F) (d1 d2 : F), L1.IsHomogeneous 1 → L2.IsHomogeneous 1 →
+      MvPolynomial.homogeneousComponent 3 ((xy + L1 + MvPolynomial.C d1) * (xy + L2 + MvPolynomial.C d2)) =
+        xy * (L1 + L2) ∧
+      MvPolynomial.homogeneousComponent 2 ((xy + L1 + MvPolynomial.C d1) * (xy + L2 + MvPolynomial.C d2)) =
+        (d1 + d2) • xy + L1 * L2 := by
+    intro L1 L2 d1 d2 h1 h2'
+    have hsp : (xy + L1 + MvPolynomial.C d1) * (xy + L2 + MvPolynomial.C d2) =
+        xy * xy + xy * (L1 + L2) + ((d1 + d2) • xy + L1 * L2) +
+        (d2 • L1 + d1 • L2) + MvPolynomial.C (d1 * d2) := by
+      simp only [Algebra.smul_def, MvPolynomial.algebraMap_eq, map_add, map_mul]; ring
+    have hm : ∀ (m : ℕ) {n : ℕ} {q : MvPolynomial (Fin 7) F}, q.IsHomogeneous n → m ≠ n →
+        MvPolynomial.homogeneousComponent m q = 0 := fun m _ _ hq hmn =>
+      (MvPolynomial.homogeneousComponent_of_mem hq).trans (ite_eq_right hmn)
+    rw [hsp]
+    constructor
+    · simp only [map_add, MvPolynomial.homogeneousComponent_eq_self (hxy.mul (h1.add h2')),
+        hm 3 (hxy.mul hxy) (by decide), hm 3 ((isHomogeneous_smul _ hxy).add (h1.mul h2')) (by decide),
+        hm 3 ((isHomogeneous_smul _ h1).add (isHomogeneous_smul _ h2')) (by decide),
+        hm 3 (MvPolynomial.isHomogeneous_C _ _) (by decide)]; abel
+    · simp only [map_add, MvPolynomial.homogeneousComponent_eq_self ((isHomogeneous_smul _ hxy).add (h1.mul h2')),
+        hm 2 (hxy.mul hxy) (by decide), hm 2 (hxy.mul (h1.add h2')) (by decide),
+        hm 2 ((isHomogeneous_smul _ h1).add (isHomogeneous_smul _ h2')) (by decide),
+        hm 2 (MvPolynomial.isHomogeneous_C _ _) (by decide)]; abel
+  have h3_zero : MvPolynomial.homogeneousComponent 3
+      ((xy + L_k1 + MvPolynomial.C d_k1) * (xy + L_k2 + MvPolynomial.C d_k2) -
+       (xy + L₀1 + MvPolynomial.C d₀1) * (xy + L₀2 + MvPolynomial.C d₀2)) = 0 :=
+    MvPolynomial.homogeneousComponent_eq_zero 3 _ (lt_of_le_of_lt hdiff (by decide))
+  rw [map_sub, (hexp L_k1 L_k2 d_k1 d_k2 hLk1 hLk2).1, (hexp L₀1 L₀2 d₀1 d₀2 hL₀1 hL₀2).1,
+    ← mul_sub, mul_eq_zero] at h3_zero
+  have hsum_eq : L_k1 + L_k2 = L₀1 + L₀2 := sub_eq_zero.mp (h3_zero.resolve_left hxy_ne)
+  rw [map_sub, (hexp L_k1 L_k2 d_k1 d_k2 hLk1 hLk2).2, (hexp L₀1 L₀2 d₀1 d₀2 hL₀1 hL₀2).2]
+  simp only [Algebra.smul_def, MvPolynomial.algebraMap_eq, map_add, map_sub]
+  linear_combination L₀1 * hsum_eq
 
 private lemma d5_m_xy_2_one_class_diff {F : Type*} [Field F] {D : ℕ} (hD5 : 5 ≤ D)
     {L_k L₀ l₀ : MvPolynomial (Fin 7) F}
@@ -3562,7 +3620,80 @@ private lemma orbit3a_d4_31_close {F : Type*} [Field F]
     hCsmul, hCsmul, hhom2 _ _ _ _ (hL_hom k hrk), hhom2 _ _ _ _ (hL_hom i_top hr_itop_ne)]
   simp only [Algebra.smul_def, MvPolynomial.algebraMap_eq, map_sub, map_add, map_mul]; ring
 
-private lemma orbit3a_d4_22_close {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
+/-- **Characteristic-2 branch of subcase `D = 4`, `(v_x, v_y) = (2, 2)` on Orbit 3a** (Lemma 6.2(2) in
+    the paper; the argument is valid in every characteristic). By `d4_m_other_0_22_diff_prod`,
+    `hom₂(P_k - P_top) ∈ F·xy + F·(L_{k,1} - L_{top,1})(L_{k,2} - L_{top,1})`, so the four coordinate
+    targets lie in the span of `xy` and at most four further products of linear forms, i.e. of at
+    most five products, contradicting `orbit3aCoord_c2_ge_six`. -/
+private lemma orbit3a_d4_22_close_char_two {F : Type*} [Field F]
+    {r : Fin 5 → F} {i_top : Fin 5} (hr_top : r i_top = 1)
+    {P : Fin 5 → MvPolynomial (Fin 7) F} {c_top : F} (hc_top : c_top ≠ 0)
+    {L1 L2 : Fin 5 → MvPolynomial (Fin 7) F} {d1 d2 : Fin 5 → F}
+    (hL1 : ∀ k, r k ≠ 0 → (L1 k).IsHomogeneous 1) (hL2 : ∀ k, r k ≠ 0 → (L2 k).IsHomogeneous 1)
+    (hPk : ∀ k, r k ≠ 0 → P k = MvPolynomial.C c_top *
+      (MvPolynomial.X 0 * MvPolynomial.X 1 + L1 k + MvPolynomial.C (d1 k)) *
+      (MvPolynomial.X 0 * MvPolynomial.X 1 + L2 k + MvPolynomial.C (d2 k)))
+    (hP_diff : ∀ k₁ k₂, r k₁ ≠ 0 → r k₂ ≠ 0 → (P k₁ - P k₂).totalDegree ≤ 2)
+    (hcoord_span : ∀ j : Fin 4, ∃ γ : F, orbit3aCoordFun F j - γ • (MvPolynomial.X 0 * MvPolynomial.X 1) ∈
+      Submodule.span F { x | ∃ k : Fin 5, r k ≠ 0 ∧ x = MvPolynomial.homogeneousComponent 2 (P k - P i_top) }) :
+    False := by
+  classical
+  let xy : MvPolynomial (Fin 7) F := MvPolynomial.X 0 * MvPolynomial.X 1
+  have hr_itop_ne : r i_top ≠ 0 := by simp [hr_top]
+  have hdiff_eq : ∀ k, r k ≠ 0 →
+      MvPolynomial.homogeneousComponent 2 (P k - P i_top) =
+        (c_top * (d1 k + d2 k - d1 i_top - d2 i_top)) • xy +
+          c_top • ((L1 k - L1 i_top) * (L2 k - L1 i_top)) := by
+    intro k hrk
+    let inner : MvPolynomial (Fin 7) F :=
+      (xy + L1 k + MvPolynomial.C (d1 k)) * (xy + L2 k + MvPolynomial.C (d2 k)) -
+      (xy + L1 i_top + MvPolynomial.C (d1 i_top)) * (xy + L2 i_top + MvPolynomial.C (d2 i_top))
+    have hsub_eq : P k - P i_top = MvPolynomial.C c_top * inner := by
+      rw [hPk k hrk, hPk i_top hr_itop_ne]; dsimp only [inner, xy]; ring
+    have hdeg_le : inner.totalDegree ≤ 2 := by
+      by_cases hi0 : inner = 0
+      · simp [hi0]
+      · have hm := totalDegree_mul_eq (MvPolynomial.C_ne_zero.mpr hc_top) hi0
+        rw [← hsub_eq, MvPolynomial.totalDegree_C, zero_add] at hm
+        rw [← hm]
+        exact hP_diff k i_top hrk hr_itop_ne
+    have h_in := d4_m_other_0_22_diff_prod (hL1 k hrk) (hL2 k hrk) (hL1 i_top hr_itop_ne)
+      (hL2 i_top hr_itop_ne) hdeg_le
+    rw [hsub_eq, ← MvPolynomial.algebraMap_eq, ← Algebra.smul_def, map_smul, h_in]
+    simp only [smul_add, smul_smul]
+    rfl
+  let ℓ : Fin 5 → MvPolynomial (Fin 7) F := Fin.cons (MvPolynomial.X 0)
+    fun a => if r (i_top.succAbove a) = 0 then 0 else L1 (i_top.succAbove a) - L1 i_top
+  let m : Fin 5 → MvPolynomial (Fin 7) F := Fin.cons (MvPolynomial.X 1)
+    fun a => if r (i_top.succAbove a) = 0 then 0 else L2 (i_top.succAbove a) - L1 i_top
+  have hℓm : ∀ p : Fin 5, (ℓ p).IsHomogeneous 1 ∧ (m p).IsHomogeneous 1 := fun p => by
+    refine Fin.cases ?_ (fun a => ?_) p
+    · exact ⟨MvPolynomial.isHomogeneous_X F 0, MvPolynomial.isHomogeneous_X F 1⟩
+    · simp only [ℓ, m, Fin.cons_succ]
+      split_ifs with h0
+      · exact ⟨MvPolynomial.isHomogeneous_zero _ _ _, MvPolynomial.isHomogeneous_zero _ _ _⟩
+      · exact ⟨(hL1 _ h0).sub (hL1 i_top hr_itop_ne), (hL2 _ h0).sub (hL1 i_top hr_itop_ne)⟩
+  have hxy_mem : xy ∈ Submodule.span F (Set.range fun p => ℓ p * m p) :=
+    Submodule.subset_span ⟨0, by simp [ℓ, m, xy]⟩
+  have hprod_mem : ∀ k : Fin 5, r k ≠ 0 → k ≠ i_top →
+      (L1 k - L1 i_top) * (L2 k - L1 i_top) ∈ Submodule.span F (Set.range fun p => ℓ p * m p) := by
+    intro k hrk hne
+    obtain ⟨a, ha⟩ := Fin.exists_succAbove_eq hne
+    refine Submodule.subset_span ⟨a.succ, ?_⟩
+    simp [ℓ, m, ha, hrk]
+  refine orbit3aCoord_c2_ge_six ℓ m hℓm (fun j => ?_)
+  obtain ⟨γ, hγ⟩ := hcoord_span j
+  have hsub_mem : orbit3aCoordFun F j - γ • xy ∈ Submodule.span F (Set.range fun p => ℓ p * m p) := by
+    refine Submodule.span_le.mpr ?_ hγ
+    rintro _ ⟨k, hrk, rfl⟩
+    by_cases hk : k = i_top
+    · subst hk; simp
+    · rw [hdiff_eq k hrk]
+      exact Submodule.add_mem _ (Submodule.smul_mem _ _ hxy_mem)
+        (Submodule.smul_mem _ _ (hprod_mem k hrk hk))
+  simpa [sub_add_cancel] using Submodule.add_mem _ hsub_mem (Submodule.smul_mem _ γ hxy_mem)
+
+private lemma orbit3a_d4_22_close {F : Type*} [Field F]
     {r : Fin 5 → F} {i_top : Fin 5} (hr_top : r i_top = 1)
     {P : Fin 5 → MvPolynomial (Fin 7) F} {c_top : F} (hc_top : c_top ≠ 0)
     {L1 L2 : Fin 5 → MvPolynomial (Fin 7) F} {d1 d2 : Fin 5 → F}
@@ -3576,6 +3707,11 @@ private lemma orbit3a_d4_22_close {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
     (hxy_L01 : (∀ k : Fin 5, r k ≠ 0) → ∀ k : Fin 5, (k = 0 ∨ k = 1) →
       evalXY0 F (L1 k) = 0 ∧ evalXY0 F (L2 k) = 0) : False := by
   classical
+  -- Split point (paper, Theorem 6.3, subcase `D = 4`, `(v_x, v_y) = (2, 2)`).
+  by_cases h2 : (2 : F) = 0
+  · -- characteristic 2: Lemma 6.2
+    exact orbit3a_d4_22_close_char_two hr_top hc_top hL1 hL2 hPk hP_diff hcoord_span
+  -- characteristic ≠ 2: the original splitting `L_{k,i} = ½ S_L ± δ_k`
   let xy : MvPolynomial (Fin 7) F := MvPolynomial.X 0 * MvPolynomial.X 1
   let u_fn : Fin 5 → MvPolynomial (Fin 7) F := fun k => (2 : F)⁻¹ • (L1 k - L2 k)
   have hu_hom : ∀ k, r k ≠ 0 → (u_fn k).IsHomogeneous 1 := fun k hrk =>
@@ -3658,7 +3794,7 @@ private lemma orbit3a_d4_22_close {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
       obtain ⟨a, ha⟩ := Fin.exists_succAbove_eq hne
       refine Submodule.subset_span ⟨a.succ, ?_⟩
       simp [ℓ, m, ha, hrk]
-    refine orbit3aCoord_c2_ge_six h2 ℓ m hℓm (fun j => ?_)
+    refine orbit3aCoord_c2_ge_six ℓ m hℓm (fun j => ?_)
     obtain ⟨γ, hγ⟩ := hcoord_span j
     have hsub_mem : orbit3aCoordFun F j - γ • xy ∈ Submodule.span F (Set.range fun p => ℓ p * m p) := by
       refine Submodule.span_le.mpr ?_ hγ
@@ -3922,7 +4058,7 @@ private lemma orbit3a_five_xy_dvd_d3 {F : Type*} [Field F]
     choose L_fn d_fn a_fn hk_full using hk_form
     exact orbit3a_d3_close hl₀1 (fun k hrk => (hk_full k hrk).1) (fun k hrk => (hk_full k hrk).2) hT2 hr_top
 
-private lemma orbit3a_five_xy_dvd_d4 {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
+private lemma orbit3a_five_xy_dvd_d4 {F : Type*} [Field F]
     {r : Fin 5 → F} {i_top : Fin 5} (hr_top : r i_top = 1)
     {P : Fin 5 → MvPolynomial (Fin 7) F}
     (hP_diff : ∀ k₁ k₂, r k₁ ≠ 0 → r k₂ ≠ 0 → (P k₁ - P k₂).totalDegree ≤ 2)
@@ -3984,7 +4120,7 @@ private lemma orbit3a_five_xy_dvd_d4 {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
         · intro hall hk01; exact ⟨hxy hall hk01 p1 (by simp [hps_c]), hxy hall hk01 p2 (by simp [hps_c])⟩
       · exact ⟨0, 0, 0, 0, fun h => absurd h hrk⟩
     choose L1 L2 d1 d2 hk_full using hk_form
-    exact orbit3a_d4_22_close h2 hr_top hc_base (fun k hrk => (hk_full k hrk).1) (fun k hrk => (hk_full k hrk).2.1)
+    exact orbit3a_d4_22_close hr_top hc_base (fun k hrk => (hk_full k hrk).1) (fun k hrk => (hk_full k hrk).2.1)
       (fun k hrk => (hk_full k hrk).2.2.1) hP_diff hcoord_span
       (fun hall k hk01 => (hk_full k (hall k)).2.2.2 hall hk01)
   · have hs1' : s = 1 := by dsimp only [s] at *; omega
@@ -4106,7 +4242,7 @@ private lemma orbit3a_five_xy_dvd_d4 {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
       rw [(hk_full k hrk).2, (hk_full i_top hr_itop_ne).2, ← mul_sub, hsc, map_smul]
       exact Submodule.smul_mem _ _ hmem
 
-private lemma orbit3a_five_xy_dvd_close {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) {D : ℕ} (hD3 : 3 ≤ D)
+private lemma orbit3a_five_xy_dvd_close {F : Type*} [Field F] {D : ℕ} (hD3 : 3 ≤ D)
     {r : Fin 5 → F} {i_top : Fin 5} (hr_top : r i_top = 1)
     {P : Fin 5 → MvPolynomial (Fin 7) F}
     (hP_diff : ∀ k₁ k₂, r k₁ ≠ 0 → r k₂ ≠ 0 → (P k₁ - P k₂).totalDegree ≤ 2)
@@ -4175,7 +4311,7 @@ private lemma orbit3a_five_xy_dvd_close {F : Type*} [Field F] (h2 : (2 : F) ≠ 
   · have hD3' : D = 3 := by omega
     subst hD3'
     exact orbit3a_five_xy_dvd_d3 hr_top hP_diff hcoord_span hvx hvy hD_sum hMo hspec
-  · exact orbit3a_five_xy_dvd_d4 h2 hr_top hP_diff hcoord_span hc_base hvx hvy hD_sum hMo hspec
+  · exact orbit3a_five_xy_dvd_d4 hr_top hP_diff hcoord_span hc_base hvx hvy hD_sum hMo hspec
   · let R_fn : Fin 5 → MvPolynomial (Fin 7) F := fun k => MvPolynomial.C c_base *
       ((ps k).map fun pr => MvPolynomial.X 0 * MvPolynomial.X 1 + pr.1 + MvPolynomial.C pr.2).prod *
       ((ex k).map fun γ => u_ex + MvPolynomial.C γ).prod
@@ -5064,7 +5200,7 @@ private lemma orbit3a_five_rank4_setup {F : Type*} [Field F] {D : ℕ} (hD3 : 3 
       exact sub_eq_zero.mp hsub0
   exact ⟨r, hr_top, hr_eq, hr_zero, hvr, hw_mem_span, hQd_all⟩
 
-private lemma orbit3a_five_W_facts {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) {D : ℕ} (hD3 : 3 ≤ D)
+private lemma orbit3a_five_W_facts {F : Type*} [Field F] {D : ℕ} (hD3 : 3 ≤ D)
     (S : CircuitSeq F (Fin 7) 5)
     (hnonred : ∀ i : Fin 5, S.q i ∉ Submodule.span F (affineSet F (Fin 7) ∪ {x | ∃ j < i, S.q j = x}))
     (hq_ne : ∀ i : Fin 5, S.q i ≠ 0 ∧ 2 ≤ (S.q i).totalDegree)
@@ -5286,7 +5422,7 @@ private lemma orbit3a_five_W_facts {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) {D
         rw [← ha']
         simp only [f3, c4, hxy, smul_sub, smul_smul, neg_smul]
         module
-      have hc0 := Fintype.linearIndependent_iff.mp (orbit3aCoord_linearIndependent h2) c4 hc4
+      have hc0 := Fintype.linearIndependent_iff.mp (orbit3aCoord_linearIndependent) c4 hc4
       intro i; fin_cases i
       · exact hc0 0
       · exact hc0 2
@@ -5420,13 +5556,13 @@ private lemma orbit3a_five_W_facts {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) {D
       exact this rfl
     exact ⟨_, hne_s, hhom2_eq⟩
 
-private lemma orbit3a_five_contradiction {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
+private lemma orbit3a_five_contradiction {F : Type*} [Field F]
     (S : CircuitSeq F (Fin 7) 5) (hcomp : S.computes (List.ofFn (orbit3aCoordFun F)))
     (hnonred : ∀ i : Fin 5, S.q i ∉ Submodule.span F (affineSet F (Fin 7) ∪ {x | ∃ j < i, S.q j = x})) :
     False := by
   classical
   by_cases hdeg2 : ∀ i : Fin 5, (S.q i).totalDegree ≤ 2
-  · exact orbit3a_subcase_deg_le_two h2 (by omega) S hcomp hnonred hdeg2
+  · exact orbit3a_subcase_deg_le_two (by omega) S hcomp hnonred hdeg2
   · push Not at hdeg2
     obtain ⟨i₀, hi₀⟩ := hdeg2
     let D : ℕ := Finset.univ.sup fun i : Fin 5 => (S.q i).totalDegree
@@ -5437,13 +5573,13 @@ private lemma orbit3a_five_contradiction {F : Type*} [Field F] (h2 : (2 : F) ≠
       Finset.le_sup (f := fun j : Fin 5 => (S.q j).totalDegree) (Finset.mem_univ i)
     have hD3 : 3 ≤ D := by have := hD_le i₀; omega
     obtain ⟨hq_ne, hu_ne⟩ := orbit3a_coord_gate_nonred_bounds S hnonred
-    obtain ⟨aff, v, haff_deg, hv_eq, hv_li⟩ := orbit3a_coord_linearIndependent_v h2 S hcomp
+    obtain ⟨aff, v, haff_deg, hv_eq, hv_li⟩ := orbit3a_coord_linearIndependent_v S hcomp
     have hQD_ne : MvPolynomial.homogeneousComponent D (S.q i_top) ≠ 0 := by
       rw [← hD_eq]; exact homogeneousComponent_top_ne_zero (hq_ne i_top).1
     obtain ⟨r, hr_top, hr_eq, hr_zero, hvr, hw_mem_span, hQd_all⟩ :=
       orbit3a_five_rank4_setup hD3 S hq_ne i_top hD_eq aff v haff_deg hv_eq hv_li
     obtain ⟨hP_diff, hq_degD, hPk_top, hcoord_span, h01, hfac_info⟩ :=
-      orbit3a_five_W_facts h2 hD3 S hnonred hq_ne hu_ne i_top hD_eq hD_le aff v haff_deg hv_eq
+      orbit3a_five_W_facts hD3 S hnonred hq_ne hu_ne i_top hD_eq hD_le aff v haff_deg hv_eq
         hQD_ne r hr_top hr_eq hr_zero hvr hw_mem_span hQd_all
     let P : Fin 5 → MvPolynomial (Fin 7) F := fun k => (r k)⁻¹ • S.q k
     have hP_def : ∀ k, r k ≠ 0 → P k = (r k)⁻¹ • S.q k := fun _ _ => rfl
@@ -5616,19 +5752,19 @@ private lemma orbit3a_five_contradiction {F : Type*} [Field F] (h2 : (2 : F) ≠
           · obtain ⟨_, hm1, hm0, _, hmn1⟩ := hMo q hm
             have hqp : Prime q := mvPolynomial_prime_of_totalDegree_one (hm1.totalDegree hm0)
             exact hmn1 (hx1_prime.associated_of_dvd hqp hq_dvd).symm
-      refine orbit3a_five_xy_dvd_close h2 hD3 hr_top hP_diff hcoord_span hc_bf hvx hvy (hD_sum'.trans hM₀_len)
+      refine orbit3a_five_xy_dvd_close hD3 hr_top hP_diff hcoord_span hc_bf hvx hvy (hD_sum'.trans hM₀_len)
         (fun ℓ hℓ => (hMo ℓ hℓ).2) fun k hrk => ?_
       exact orbit3a_five_decomp_pack hu_ne hrk (P k) (hP_def k hrk) (hq_degD k hrk) hc_bf hM₀
         (fun ℓ hℓ => (hMo ℓ hℓ).2) hMo_rev (hQD_split k hrk)
         (fun u hu => (hfac_info k hrk u hu).1) (hfac_xy k hrk) (hfac_dvd k hrk)
         (fun hall hk01 u hu => (hfac_info k hrk u hu).2.2.1 hall hk01)
 
-/-- **Orbit 3a Arbitrary-Depth Lower Bound (`C_∞(Orbit 3a) ≥ 6`)** over every field `F` with `(2 : F) ≠ 0`. -/
+/-- **Orbit 3a Arbitrary-Depth Lower Bound (`C_∞(Orbit 3a) ≥ 6`)** over every field `F`. -/
 theorem orbit3a_unbounded_fanin_lb :
-    ∀ (F : Type*) [Field F], (2 : F) ≠ 0 →
+    ∀ (F : Type*) [Field F],
       ∀ (C : ArithCircuit F (Fin 7)),
         C.computes (orbitPolys F .orbit3a) → 6 ≤ C.productCount := by
-  intro F _ h2 C hC
+  intro F _ C hC
   classical
   let S₀ : CircuitSeq F (Fin 7) C.productCount := C.toCircuitSeq
   have hS₀ : S₀.computes (orbitPolys F .orbit3a) := C.toCircuitSeq_computes _ hC
@@ -5678,8 +5814,8 @@ theorem orbit3a_unbounded_fanin_lb :
   by_contra hlt6
   have hm'5 : m' ≤ 5 := by omega
   rcases Nat.lt_trichotomy m' 5 with hm4 | rfl | hm_gt
-  · exact orbit3a_subcase_m_le_4 h2 (by omega) S' hS'_comp fun i hi => hnonred i hi
-  · exact orbit3a_five_contradiction h2 S' hS'_comp fun i hi => hnonred i hi
+  · exact orbit3a_subcase_m_le_4 (by omega) S' hS'_comp fun i hi => hnonred i hi
+  · exact orbit3a_five_contradiction S' hS'_comp fun i hi => hnonred i hi
   · omega
 
 end Orbit3aMain
@@ -5744,14 +5880,14 @@ theorem m2_strassen_upper_bound :
   obtain ⟨C, hpc, hcomp⟩ := S.toArithCircuit (m2Polys F) hS
   exact ⟨C, hcomp, hpc⟩
 
-/-- **Main Lower Bound (`7 ≤ C_∞(M_2)`)** over every field `F` with `(2 : F) ≠ 0`,
+/-- **Main Lower Bound (`7 ≤ C_∞(M_2)`) over EVERY field `F`** (any characteristic, including `2`),
     synthesizing Hyperplane Reduction (`Lemma E.18`), `GL_2(F)^3 ⋊ ℤ_2` 6-Orbit Classification,
     `Orbit 1` (`orbit1_unbounded_fanin_lb`), `Orbits 2/3b/4/5` (`orbit_e13_c_infty_ge_six`),
     and `Orbit 3a` (`orbit3a_unbounded_fanin_lb`). -/
-theorem m2_unbounded_fanin_lb_char_ne_two :
-    ∀ (F : Type*) [Field F], (2 : F) ≠ 0 →
+theorem m2_unbounded_fanin_lb :
+    ∀ (F : Type*) [Field F],
       ∀ (C : ArithCircuit F (Fin 8)), C.computes (m2Polys F) → 7 ≤ C.productCount := by
-  intro F _ h2 C hC
+  intro F _ C hC
   obtain ⟨hpos, ℓ, hℓ_hom, hℓ_ne, S', hS'⟩ := lemma_e18_hyperplane_reduction F C hC
   obtain ⟨orb, horb⟩ := m2_hyperplane_six_orbits F ℓ hℓ_hom hℓ_ne
   obtain ⟨S'', hS''⟩ := horb (C.productCount - 1) ⟨S', hS'⟩
@@ -5759,20 +5895,45 @@ theorem m2_unbounded_fanin_lb_char_ne_two :
   have h6 : 6 ≤ C'.productCount := by
     cases orb
     · exact orbit1_unbounded_fanin_lb F C' hC'_comp
-    · exact orbit_e13_c_infty_ge_six F h2 .orbit2 (by simp) C' hC'_comp
-    · exact orbit3a_unbounded_fanin_lb F h2 C' hC'_comp
-    · exact orbit_e13_c_infty_ge_six F h2 .orbit3b (by simp) C' hC'_comp
-    · exact orbit_e13_c_infty_ge_six F h2 .orbit4 (by simp) C' hC'_comp
-    · exact orbit_e13_c_infty_ge_six F h2 .orbit5 (by simp) C' hC'_comp
+    · exact orbit_e13_c_infty_ge_six F .orbit2 (by simp) C' hC'_comp
+    · exact orbit3a_unbounded_fanin_lb F C' hC'_comp
+    · exact orbit_e13_c_infty_ge_six F .orbit3b (by simp) C' hC'_comp
+    · exact orbit_e13_c_infty_ge_six F .orbit4 (by simp) C' hC'_comp
+    · exact orbit_e13_c_infty_ge_six F .orbit5 (by simp) C' hC'_comp
   omega
 
-/-- **Exact Unbounded Fan-In Arithmetic Circuit Complexity `C_∞(M_2) = 7`**
-    over every field `F` with `(2 : F) ≠ 0`. -/
+/-- **Exact Unbounded Fan-In Arithmetic Circuit Complexity `C_∞(M_2) = 7` over EVERY field `F`.** -/
+theorem m2_unbounded_fanin_exact :
+    ∀ (F : Type*) [Field F],
+      (∀ C : ArithCircuit F (Fin 8), C.computes (m2Polys F) → 7 ≤ C.productCount) ∧
+      (∃ C : ArithCircuit F (Fin 8), C.computes (m2Polys F) ∧ C.productCount = 7) :=
+  fun F _ => ⟨m2_unbounded_fanin_lb F, m2_strassen_upper_bound F⟩
+
+/-- `C_∞(M_2) = 7` over every field of characteristic `2` (`(2 : F) = 0`). -/
+theorem m2_unbounded_fanin_exact_char_two :
+    ∀ (F : Type*) [Field F], (2 : F) = 0 →
+      (∀ C : ArithCircuit F (Fin 8), C.computes (m2Polys F) → 7 ≤ C.productCount) ∧
+      (∃ C : ArithCircuit F (Fin 8), C.computes (m2Polys F) ∧ C.productCount = 7) :=
+  fun F _ _ => m2_unbounded_fanin_exact F
+
+/-- `C_∞(M_2) = 7` over `𝔽₂ = ZMod 2`. -/
+theorem m2_unbounded_fanin_exact_F2 :
+    (∀ C : ArithCircuit (ZMod 2) (Fin 8), C.computes (m2Polys (ZMod 2)) → 7 ≤ C.productCount) ∧
+    (∃ C : ArithCircuit (ZMod 2) (Fin 8), C.computes (m2Polys (ZMod 2)) ∧ C.productCount = 7) :=
+  m2_unbounded_fanin_exact (ZMod 2)
+
+/-- Original statement, kept for compatibility: `7 ≤ C_∞(M_2)` over fields with `(2 : F) ≠ 0`. -/
+theorem m2_unbounded_fanin_lb_char_ne_two :
+    ∀ (F : Type*) [Field F], (2 : F) ≠ 0 →
+      ∀ (C : ArithCircuit F (Fin 8)), C.computes (m2Polys F) → 7 ≤ C.productCount :=
+  fun F _ _ => m2_unbounded_fanin_lb F
+
+/-- Original statement, kept for compatibility: `C_∞(M_2) = 7` over fields with `(2 : F) ≠ 0`. -/
 theorem m2_unbounded_fanin_exact_char_ne_two :
     ∀ (F : Type*) [Field F], (2 : F) ≠ 0 →
       (∀ C : ArithCircuit F (Fin 8), C.computes (m2Polys F) → 7 ≤ C.productCount) ∧
       (∃ C : ArithCircuit F (Fin 8), C.computes (m2Polys F) ∧ C.productCount = 7) :=
-  fun F _ h2 => ⟨m2_unbounded_fanin_lb_char_ne_two F h2, m2_strassen_upper_bound F⟩
+  fun F _ _ => m2_unbounded_fanin_exact F
 
 /-- **Exact Unbounded Fan-In Arithmetic Circuit Complexity `C_∞(M_2) = 7`**
     over every field `F` of characteristic zero (`[Field F] [CharZero F]`). -/
@@ -5780,7 +5941,7 @@ theorem m2_unbounded_fanin_exact_char_zero :
     ∀ (F : Type*) [Field F] [CharZero F],
       (∀ C : ArithCircuit F (Fin 8), C.computes (m2Polys F) → 7 ≤ C.productCount) ∧
       (∃ C : ArithCircuit F (Fin 8), C.computes (m2Polys F) ∧ C.productCount = 7) :=
-  fun F _ _ => m2_unbounded_fanin_exact_char_ne_two F (by simp)
+  fun F _ _ => m2_unbounded_fanin_exact F
 
 end MainM2Theorems
 

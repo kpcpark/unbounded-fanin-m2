@@ -12,7 +12,7 @@ Accompanying `arXiv:2611.23622v1` (*Partial Homogenization and the Structure of 
    (without Cauchy–Binet).
 2. `pure_B_ufd_confinement` (every `[Field F]`) via UFD support kernel confinement in `MvPolynomial B' F`.
 3. `orbit_linearIndependent` and `orbit_c2_ge_six`: `QuadraticSpanBound F (Fin 7) (orbitPolys F orb) 5 → False`
-   for all five non-trivial orbits `orbit2, orbit3a, orbit3b, orbit4, orbit5` over every `(2 : F) ≠ 0`.
+   for all five non-trivial orbits `orbit2, orbit3a, orbit3b, orbit4, orbit5` over every field `F`.
 -/
 
 open scoped BigOperators
@@ -961,15 +961,15 @@ lemma fin5_kernel_rank_four_fact {F M : Type*} [Field F] [AddCommGroup M] [Modul
   exact span_range_eq_univ_sum v he_span
 
 lemma orbit_linearIndependent :
-    ∀ (F : Type*) [Field F], (2 : F) ≠ 0 →
+    ∀ (F : Type*) [Field F],
       ∀ orb ∈ ([M2Orbit.orbit2, .orbit3a, .orbit3b, .orbit4, .orbit5] : List M2Orbit),
         LinearIndependent F (orbitFun F orb) := by
-  intro F _ h2 orb horb
+  intro F _ orb horb
   rw [Fintype.linearIndependent_iff]
   intro g hg
   simp only [List.mem_cons, List.not_mem_nil, or_false] at horb
   rcases horb with rfl | rfl | rfl | rfl | rfl
-  · have h0 := orbit_no_rank2 F h2 .orbit2 (by simp) g 0 0
+  · have h0 := orbit_no_rank2 F .orbit2 (by simp) g 0 0
       (MvPolynomial.isHomogeneous_zero _ _ 1) (MvPolynomial.isHomogeneous_zero _ _ 1)
       (by simpa using hg)
     exact fun k => congrFun h0 k
@@ -991,20 +991,20 @@ lemma orbit_linearIndependent :
     · exact hg1
     · exact h023.2.1
     · exact h023.2.2
-  · have h0 := orbit_no_rank2 F h2 .orbit3b (by simp) g 0 0
+  · have h0 := orbit_no_rank2 F .orbit3b (by simp) g 0 0
       (MvPolynomial.isHomogeneous_zero _ _ 1) (MvPolynomial.isHomogeneous_zero _ _ 1)
       (by simpa using hg)
     exact fun k => congrFun h0 k
-  · have h0 := orbit_no_rank2 F h2 .orbit4 (by simp) g 0 0
+  · have h0 := orbit_no_rank2 F .orbit4 (by simp) g 0 0
       (MvPolynomial.isHomogeneous_zero _ _ 1) (MvPolynomial.isHomogeneous_zero _ _ 1)
       (by simpa using hg)
     exact fun k => congrFun h0 k
-  · have h0 := orbit_no_rank2 F h2 .orbit5 (by simp) g 0 0
+  · have h0 := orbit_no_rank2 F .orbit5 (by simp) g 0 0
       (MvPolynomial.isHomogeneous_zero _ _ 1) (MvPolynomial.isHomogeneous_zero _ _ 1)
       (by simpa using hg)
     exact fun k => congrFun h0 k
 
-private lemma c2_five_pureB_dichotomy {F A' B' : Type*} [Field F] (h2 : (2 : F) ≠ 0)
+private lemma c2_five_pureB_dichotomy {F A' B' : Type*} [Field F]
     [Fintype A'] [Fintype B'] [DecidableEq A'] [DecidableEq B']
     (hcardB : 3 ≤ Fintype.card B') (e : Fin 7 ≃ A' ⊕ B')
     (orb : M2Orbit) (horb : orb ∈ ([M2Orbit.orbit2, .orbit3a, .orbit3b, .orbit4, .orbit5] : List M2Orbit))
@@ -1061,7 +1061,7 @@ private lemma c2_five_pureB_dichotomy {F A' B' : Type*} [Field F] (h2 : (2 : F) 
       simpa [T', map_sum, map_smul] using hT0
     have hsum0 : ∑ j : Fin 4, c j • orbitFun F orb j = 0 :=
       MvPolynomial.rename_injective e e.injective (by simpa using hT0')
-    exact Fintype.linearIndependent_iff.mp (orbit_linearIndependent F h2 orb horb) c hsum0
+    exact Fintype.linearIndependent_iff.mp (orbit_linearIndependent F orb horb) c hsum0
   let Q : Fin 5 → MvPolynomial B' F := fun k => linPartB (ℓ' k) * linPartB (m' k)
   by_cases hQ_all : ∀ k : Fin 5, Q k = 0
   · exact Or.inl hQ_all
@@ -1140,11 +1140,11 @@ private lemma c2_five_pureB_dichotomy {F A' B' : Type*} [Field F] (h2 : (2 : F) 
         have hd0 : d = 0 := by
           simp only [List.mem_cons, List.not_mem_nil, or_false] at horb
           rcases horb with rfl | rfl | rfl | rfl | rfl
-          · exact orbit_no_rank2 F h2 .orbit2 (by simp) d (ℓ k) (m k) (hℓm k).1 (hℓm k).2 hlm.symm
+          · exact orbit_no_rank2 F .orbit2 (by simp) d (ℓ k) (m k) (hℓm k).1 (hℓm k).2 hlm.symm
           · exact absurd rfl hne3a
-          · exact orbit_no_rank2 F h2 .orbit3b (by simp) d (ℓ k) (m k) (hℓm k).1 (hℓm k).2 hlm.symm
-          · exact orbit_no_rank2 F h2 .orbit4 (by simp) d (ℓ k) (m k) (hℓm k).1 (hℓm k).2 hlm.symm
-          · exact orbit_no_rank2 F h2 .orbit5 (by simp) d (ℓ k) (m k) (hℓm k).1 (hℓm k).2 hlm.symm
+          · exact orbit_no_rank2 F .orbit3b (by simp) d (ℓ k) (m k) (hℓm k).1 (hℓm k).2 hlm.symm
+          · exact orbit_no_rank2 F .orbit4 (by simp) d (ℓ k) (m k) (hℓm k).1 (hℓm k).2 hlm.symm
+          · exact orbit_no_rank2 F .orbit5 (by simp) d (ℓ k) (m k) (hℓm k).1 (hℓm k).2 hlm.symm
         rw [hgk, hd0]
         simp
       change MvPolynomial.homogeneousComponent 1 (ev (T' j)) = 0
@@ -1342,12 +1342,12 @@ private lemma isHomogeneous_part_var_bound_5 {F : Type*} [CommRing F]
     omega
 
 /-- **Depth-2 Lower Bound `C_2 ≥ 6`** across ALL five non-trivial `M_2` hyperplane orbits
-    over EVERY field `F` with `(2 : F) ≠ 0`. -/
+    over EVERY field `F`. -/
 theorem orbit_c2_ge_six :
-    ∀ (F : Type*) [Field F], (2 : F) ≠ 0 →
+    ∀ (F : Type*) [Field F],
       ∀ orb ∈ ([M2Orbit.orbit2, .orbit3a, .orbit3b, .orbit4, .orbit5] : List M2Orbit),
         ¬ QuadraticSpanBound F (Fin 7) (orbitPolys F orb) 5 := by
-  intro F _ h2 orb horb ⟨ℓ, m, hℓm, hspan_list⟩
+  intro F _ orb horb ⟨ℓ, m, hℓm, hspan_list⟩
   have hspan : ∀ j : Fin 4, orbitFun F orb j ∈ Submodule.span F (Set.range fun k => ℓ k * m k) := by
     intro j
     apply hspan_list
@@ -1385,7 +1385,7 @@ theorem orbit_c2_ge_six :
       ((hℓm k).2.rename_isHomogeneous) (hQ0 k) inferInstance).symm
   simp only [List.mem_cons, List.not_mem_nil, or_false] at horb
   rcases horb with rfl | rfl | rfl | rfl | rfl
-  · rcases c2_five_pureB_dichotomy h2 (by simp) fin7Split34 .orbit2 (by simp) hAZ34 ℓ m hℓm hspan with
+  · rcases c2_five_pureB_dichotomy (by simp) fin7Split34 .orbit2 (by simp) hAZ34 ℓ m hℓm hspan with
         hQ0 | ⟨b, hb_ne, hhom1, _⟩
     · have hu_all : ∀ j : Fin 4, orbitFun F .orbit2 j ∈
           Submodule.span F (Set.range fun k : Fin 5 =>
@@ -1439,7 +1439,7 @@ theorem orbit_c2_ge_six :
         simpa [orbitFun, fin7Split34, coeff_X_mul_C_single, coeff_C_mul_X_single] using hc3
       apply hb_ne
       ext x; fin_cases x <;> assumption
-  · rcases c2_five_pureB_dichotomy h2 (by simp) fin7Split43 .orbit3a (by simp) (hAZ43 .orbit3a (by simp))
+  · rcases c2_five_pureB_dichotomy (by simp) fin7Split43 .orbit3a (by simp) (hAZ43 .orbit3a (by simp))
         ℓ m hℓm hspan with hQ0 | ⟨b, hb_ne, _, h3a⟩
     · have hu_all : ∀ j : Fin 4, orbitFun F .orbit1 j ∈
           Submodule.span F (Set.range fun k : Fin 5 =>
@@ -1493,7 +1493,7 @@ theorem orbit_c2_ge_six :
           coeff_C_mul_X_single, coeff_X_mul_X_single] using h3_c2
       apply hb_ne
       ext x; fin_cases x <;> assumption
-  · rcases c2_five_pureB_dichotomy h2 (by simp) fin7Split43 .orbit3b (by simp) (hAZ43 .orbit3b (by simp))
+  · rcases c2_five_pureB_dichotomy (by simp) fin7Split43 .orbit3b (by simp) (hAZ43 .orbit3b (by simp))
         ℓ m hℓm hspan with hQ0 | ⟨b, hb_ne, hhom1, _⟩
     · have hu_all : ∀ j : Fin 4, orbitFun F .orbit1 j ∈
           Submodule.span F (Set.range fun k : Fin 5 =>
@@ -1535,7 +1535,7 @@ theorem orbit_c2_ge_six :
         simpa [orbitFun, fin7Split43, mul_sub, sub_mul, coeff_X_mul_C_single,
           coeff_C_mul_X_single, coeff_X_mul_X_single] using hc2
       apply hb_ne; ext x; fin_cases x <;> assumption
-  · rcases c2_five_pureB_dichotomy h2 (by simp) fin7Split43 .orbit4 (by simp) (hAZ43 .orbit4 (by simp))
+  · rcases c2_five_pureB_dichotomy (by simp) fin7Split43 .orbit4 (by simp) (hAZ43 .orbit4 (by simp))
         ℓ m hℓm hspan with hQ0 | ⟨b, hb_ne, hhom1, _⟩
     · have hu_all : ∀ j : Fin 4, orbitFun F .orbit1 j ∈
           Submodule.span F (Set.range fun k : Fin 5 =>
@@ -1577,7 +1577,7 @@ theorem orbit_c2_ge_six :
         simpa [orbitFun, fin7Split43, mul_sub, sub_mul, coeff_X_mul_C_single,
           coeff_C_mul_X_single, coeff_X_mul_X_single] using hc2
       apply hb_ne; ext x; fin_cases x <;> assumption
-  · rcases c2_five_pureB_dichotomy h2 (by simp) fin7Split43 .orbit5 (by simp) (hAZ43 .orbit5 (by simp))
+  · rcases c2_five_pureB_dichotomy (by simp) fin7Split43 .orbit5 (by simp) (hAZ43 .orbit5 (by simp))
         ℓ m hℓm hspan with hQ0 | ⟨b, hb_ne, hhom1, _⟩
     · have hu_all : ∀ j : Fin 4, orbitFun F .orbit2 j ∈
           Submodule.span F (Set.range fun k : Fin 5 =>

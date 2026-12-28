@@ -91,6 +91,6 @@
    "inputRev": "v4.36.0",
    "inherited": true,
    "configFile": "lakefile.toml"}],
- "name": "pnp_proofs_mathlib",
+ "name": "unbounded_fanin_m2",
  "lakeDir": ".lake",
  "fixedToolchain": false}

@@ -37,63 +37,94 @@
 \DeclareMathOperator{\vars}{vars}
 \DeclareMathOperator{\homcomp}{hom}
 
-\title{Exact Unbounded Fan-In Arithmetic Complexity \texorpdfstring{$C_\infty(M_2) = 7$}{C\_inf(M\_2) = 7} over Fields of Characteristic \texorpdfstring{$\neq 2$}{!= 2}}
+\title{Exact Unbounded Fan-In Arithmetic Complexity \texorpdfstring{$C_\infty(M_2) = 7$}{C\_inf(M\_2) = 7} over Every Field}
 
 \author{
-  Yoon-Jong Lee\thanks{Email: \texttt{kpclee22@gmail.com}. Lean~4.36.0 formalization and exact Python symbolic verifier available at \url{https://github.com/kpcpark/unbounded-fanin-m2} (archival DOI v1.1.0: \url{https://doi.org/10.5281/zenodo.24657434}; Concept DOI: \url{https://doi.org/10.5281/zenodo.24625928}). Companion work on division algebras and $\Cinf(\C^c) = 3c$ is archived at \url{https://doi.org/10.5281/zenodo.24604175}.} \\
+  Yoon-Jong Lee\thanks{Email: \texttt{kpclee22@gmail.com}; ORCID: \url{https://orcid.org/0009-0003-8085-8815}. Lean~4.36.0 formalization and exact Python symbolic verifier available at \url{https://github.com/kpcpark/unbounded-fanin-m2} (Zenodo Concept DOI: \href{https://doi.org/10.5281/zenodo.24625928}{\texttt{10.5281/zenodo.24625928}}; v2.0.0 DOI: \href{https://doi.org/10.5281/zenodo.25723781}{\texttt{10.5281/zenodo.25723781}}; prior $\mathrm{char}(F) \neq 2$ v1.1.0: \href{https://doi.org/10.5281/zenodo.24657434}{\texttt{10.5281/zenodo.24657434}}; companion division-algebra archive: \href{https://doi.org/10.5281/zenodo.24604175}{\texttt{10.5281/zenodo.24604175}}).} \\
   \small Independent Researcher
+  \and
+  Yuval Spiizer\thanks{Email: \texttt{lahav.yuval@gmail.com}.} \\
+  \small Tel Aviv University
 }
 
-\date{November 2026}
+\date{December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We determine the exact multiplicative complexity $\Cinf(M_2)$ of $2 \times 2$ matrix multiplication in the arbitrary-depth, unbounded fan-in, division-free arithmetic circuit model ($\mathrm{Definition~A.1}$) introduced by Spiizer~(\texttt{arXiv:2611.23622v1}). Spiizer proved $6 \le \Cinf(M_2) \le 7$ over $\R$ via single-gate hyperplane restriction (Lemma~E.18) and constant-free partial homogenization (Lemma~E.13), leaving whether $\Cinf(M_2) = 7$ as an open problem in Section~3, Theorem~1.6, and Corollary~E.17. We resolve this gap over \emph{every} field $F$ with $\mathrm{char}(F) \neq 2$ (that is, $(2 : F) \neq 0$, subsuming $\Q, \R, \C$ and all odd-characteristic fields):
+We determine the exact multiplicative complexity $\Cinf(M_2)$ of $2 \times 2$ matrix multiplication in the arbitrary-depth, unbounded fan-in, division-free arithmetic circuit model ($\mathrm{Definition~A.1}$) introduced by Spiizer~(\texttt{arXiv:2611.23622v1}). Spiizer proved $6 \le \Cinf(M_2) \le 7$ over $\R$ via single-gate hyperplane restriction (Lemma~E.18) and constant-free partial homogenization (Lemma~E.13), leaving whether $\Cinf(M_2) = 7$ as an open problem in Section~3, Theorem~1.6, and Corollary~E.17. We resolve this gap over \emph{every} field $F$, in every characteristic (including $\Q, \R, \C$, all odd-characteristic fields, and all fields of characteristic~$2$ such as $\F_2$):
 \[
-  \Cinf(M_2) \;=\; 7 \qquad \bigl(\forall F\text{ field with } 2 \neq 0 \text{ in } F\bigr).
+  \Cinf(M_2) \;=\; 7 \qquad \bigl(\forall F\text{ field}\bigr).
 \]
-To overcome four obstructions in Spiizer's approach, we: (1)~formalize Lemma~E.18 together with a complete $\GL_2(F)^3 \rtimes \Z_2$ classification into six hyperplane orbits over arbitrary fields (including $\F_2$), (2)~close Orbit~1 ($a_{22}=0$) across every field via topological variable elimination ($\Cinf = 6$), (3)~establish a uniform quadratic lower bound $C_2 \ge 6$ across the remaining five orbits via an idempotent-projection proof of Strassen's $1983$ commutator bound and UFD zero-kernel support confinement, (4)~replace power-series logarithmic differentiation in Lemma~E.13 with a division-free polynomial substitution $\psi(z) = t\pi(z) + u v_1$, extending Lemma~E.13 to all fields of characteristic $\neq 2$ for Orbits~$2, 3\mathrm{b}, 4, 5$, and (5)~resolve the critical Orbit~$3\mathrm{a}$ ($a_{11} + b_{22} = 0$)---where the unique rank-$2$ target $c_{12} = a_{11}(b_{12}-a_{12})$ breaks Lemma~E.13---by \emph{singular-line partial homogenization} combining $\psi$-freezing of non-$xy$ factors, weighted homogeneity $w(x)=w(y)=1$, $w(z')=2$, and a rank-$4$ Jacobian section at $x=y=0$. Every theorem is completely verified in Lean~4.36.0 with Mathlib4 (zero \texttt{sorry} placeholders, standard axioms only), alongside a pure-stdlib rational and finite-field symbolic verifier.
+To overcome four obstructions in Spiizer's approach, we: (1)~formalize Lemma~E.18 together with a complete $\GL_2(F)^3 \rtimes \Z_2$ classification into six hyperplane orbits over arbitrary fields (including $\F_2$), (2)~close Orbit~1 ($a_{22}=0$) across every field via topological variable elimination ($\Cinf = 6$), (3)~establish a uniform quadratic lower bound $C_2 \ge 6$ across the remaining five orbits via an idempotent-projection proof of Strassen's $1983$ commutator bound and UFD zero-kernel support confinement, (4)~replace power-series logarithmic differentiation in Lemma~E.13 with a division-free polynomial substitution $\psi(z) = t\pi(z) + u v_1$, extending Lemma~E.13 to all fields for Orbits~$2, 3\mathrm{b}, 4, 5$, and (5)~resolve the critical Orbit~$3\mathrm{a}$ ($a_{11} + b_{22} = 0$)---where the unique rank-$2$ target $c_{12} = a_{11}(b_{12}-a_{12})$ breaks Lemma~E.13---by \emph{singular-line partial homogenization} combining $\psi$-freezing of non-$xy$ factors, weighted homogeneity $w(x)=w(y)=1$, $w(z')=2$, and a rank-$4$ Jacobian section at $x=y=0$. The hypothesis $(2:F) \neq 0$ enters only at two steps; at each we split the proof and treat characteristic~$2$ by a separate lemma (Lemmas~\ref{lem:char2_o3b} and~\ref{lem:char2_o3a_22}). Every theorem is completely verified in Lean~4.36.0 with Mathlib4 (zero \texttt{sorry} placeholders, standard axioms only), alongside a pure-stdlib rational and finite-field symbolic verifier.
 \end{abstract}
 
-\section{Introduction and Main Results}
+\section{Introduction and Main Results}\label{sec:intro}
 
-Determining the exact multiplicative complexity of small bilinear problems in arithmetic circuit models without fan-in or depth bounds is a fundamental problem in algebraic complexity theory. In bounded fan-in ($\text{fan-in} \le 2$) and bilinear models, $2 \times 2$ matrix multiplication $M_2(A, B) = AB$ requires exactly $7$ multiplications over every field and even every commutative ring: Strassen~\cite{Strassen1969} constructed a $7$-product algorithm, Hopcroft and Kerr~\cite{HopcroftKerr1971} proved bilinear rank $R(M_2) = 7$ (including over $\F_2$), Winograd~\cite{Winograd1971} proved $C_2(M_2) = 7$ via commutative binary homogenization~\cite{Strassen1973}, de~Groote~\cite{DeGroote1978} proved uniqueness up to isotopy of optimal $7$-product bilinear algorithms, and Strassen~\cite{Strassen1983} and Bl{\"a}ser~\cite{Blaser2003} developed matrix-commutator and substitution techniques for bilinear complexity.
-
-When product gates are permitted \emph{unbounded fan-in} and arbitrary depth ($\Cinf$, Definition~A.1 of Spiizer~\cite{Spiizer2026}), however, homogenization is blocked by high-degree cross terms and polynomial cancellations across deep gates. For instance, Bini et al.~\cite{BiniEtAl1979} achieved $M_2|_{a_{22}=0}$ in $5$ approximate multiplications ($\delta^{-1}$ blowup), and Spiizer~\cite{Spiizer2026} (Example~E.24) showed $\C^3$ admits a $7$-product $\delta^2$-approximate circuit despite $\Cinf(\C^3) = 9$~\cite{Lee2026DivAlg}. In the exact $\Cinf$ model, Spiizer~\cite{Spiizer2026} introduced partial homogenization (Lemma~E.13 and Corollary~E.14, building on depth-$3$ bounds in~\cite{RSV2000,ShpilkaWigderson2001}) together with single-gate hyperplane restriction (Lemma~E.18) to prove
-\[
-  6 \;\le\; \Cinf(M_2) \;\le\; 7 \qquad \text{over } \R
-\]
-(Theorem~1.6 and Corollary~E.17 of~\cite{Spiizer2026}), because $K = 4$ linearly independent quadratic outputs yield at most $K + 2 = 6$ via partial homogenization. Determining whether $\Cinf(M_2) = 7$ (Theorem~1.6 states the structure of $7$-gate circuits under fan-in~$2$ or depth bounds, while Section~3 and Corollary~E.17 leave unbounded-fan-in arbitrary-depth optimality open) remained open.
-
-\subsection{Why Existing Proofs Stop at \texorpdfstring{$6$}{6}}
-Closing $6$ vs.\ $7$ for arbitrary-depth $\Cinf(M_2)$ faces four distinct barriers:
-\begin{enumerate}
-  \item \emph{Non-abelian hyperplane orbits:} Killing the first product gate restricts $M_2$ to an arbitrary hyperplane $\ker\ell$. Over $\Cinf$, one must prove $\Cinf(M_2|_{\ker\ell}) \ge 6$ simultaneously for \emph{every} nonzero hyperplane $\ell$, across six distinct $\GL_2(F)^3 \rtimes \Z_2$ orbits---not merely $a_{22}=0$.
-  \item \emph{Orbit~$1$ ($a_{22}=0$) contains rank-$2$ targets:} Its outputs $a_{21}b_{11}, a_{21}b_{12}$ are reducible degree-$2$ products, violating the hypothesis of Lemma~E.13.
-  \item \emph{Positive-characteristic obstruction in Lemma~E.13:} Spiizer's proof of Lemma~E.13 expands $\log\bigl(\prod_j (1 + \alpha_{i,j}/u)\bigr)$ in formal power series and extracts Newton power sums dividing by $1, 2, \dots, D-3$, which fails whenever $\mathrm{char}(F) \le D-3$.
-  \item \emph{The fatal Orbit~$3\mathrm{a}$ ($a_{11} + b_{22} = 0$) singular line:} Even in characteristic~$0$, Orbit~$3\mathrm{a}$ contains the exact rank-$2$ target polynomial $c_{12} = a_{11}(b_{12} - a_{12}) = xy$ in its span. Thus Lemma~E.13 literally fails on Orbit~$3\mathrm{a}$: one gate can compute $xy$ directly while the remaining four gates carry $(xy + L_{k,r} + d_{k,r})$ terms at top degree~$D$.
-\end{enumerate}
-
-\subsection{Main Theorems}
-Write $M_2(A, B) = (c_{11}, c_{12}, c_{21}, c_{22})$ for the four polynomials
+Determining the exact multiplicative complexity of small bilinear problems is one of the oldest questions in algebraic complexity theory, and $2 \times 2$ matrix multiplication is its canonical test case. Write $M_2(A, B) = AB = (c_{11}, c_{12}, c_{21}, c_{22})$ for the four bilinear forms in the eight entries of $A$ and $B$:
 \[
   c_{11} = a_{11}b_{11} + a_{12}b_{21}, \quad
   c_{12} = a_{11}b_{12} + a_{12}b_{22}, \quad
   c_{21} = a_{21}b_{11} + a_{22}b_{21}, \quad
   c_{22} = a_{21}b_{12} + a_{22}b_{22}.
 \]
+Strassen's discovery that seven products suffice~\cite{Strassen1969} opened the study of fast matrix multiplication, and more than fifty years later the exact number of multiplications needed for $M_2$ is settled in the bilinear model, in the quadratic model, and for border rank. What remained open is the most permissive exact division-free model: arithmetic circuits whose product gates have unbounded fan-in and whose depth is arbitrary, introduced in~\cite{Spiizer2026}. This paper settles that case over every field.
 
-\begin{theorem}[Exact Complexity $\Cinf(M_2) = 7$ over $\mathrm{char}(F) \neq 2$]\label{thm:main_char_ne2}
-Let $F$ be any field satisfying $(2 : F) \neq 0$ (i.e.\ $\mathrm{char}(F) \neq 2$). Then every unbounded fan-in division-free arithmetic circuit $C$ (Definition~A.1) over $F$ computing $M_2$ has at least $7$ product gates, and Strassen's $7$-product circuit matches this bound over every field:
+\subsection{Related Work and Background}\label{sec:intro-related}
+
+\paragraph{Bilinear and quadratic complexity of small formats.}
+In the bilinear model, and in the quadratic model in which every product gate multiplies two linear forms, $2\times 2$ matrix multiplication requires exactly seven multiplications over every field. Hopcroft and Kerr~\cite{HopcroftKerr1971} proved that the bilinear rank is $R(M_2)=7$, including over $\F_2$, and Winograd~\cite{Winograd1971} proved that the quadratic complexity is $C_2(M_2)=7$. Over infinite fields, Strassen's theorem on avoiding divisions~\cite{Strassen1973} shows that a quadratic map computed with $M$ multiplications and divisions can also be computed by a quadratic circuit with $M$ multiplications, so $C_2$ is the complexity in the classical bounded fan-in model. Hopcroft and Musinski~\cite{HopcroftMusinski73} used a duality argument to relate the bilinear complexities of matrix formats obtained from one another by permuting the dimensions.
+
+The relation between commutative (quadratic) and noncommutative (bilinear) complexity was studied systematically by Ja'Ja'~\cite{JaJa80}, who showed that commutativity can never reduce the number of multiplications by a factor of one half, and that over algebraically closed fields a pair of bilinear forms has the same complexity with or without commutativity. Related work by Brockett and Dobkin~\cite{BrockettDobkin78} and by Ja'Ja' and Takche~\cite{JaJaTakche85,JaJaTakche86} addressed optimal evaluation of sets of bilinear forms, lower bounds for small matrix formats, and the direct sum conjecture.
+
+For larger formats the gap between upper and lower bounds remains wide. Bshouty~\cite{Bshouty89} proved a $\tfrac{5}{2}n^2 - o(n^2)$ lower bound for $n\times n$ matrix multiplication over $\F_2$ and Bl\"aser~\cite{Blaser00CC} established $\tfrac{5}{2}n^2 - 3n$ over arbitrary fields, while Bl\"aser's substitution method gives $km+mn+k-m+n-3$ for the multiplicative complexity of $k\times m$ by $m\times n$ multiplication~\cite{Blaser99CC}. Shpilka~\cite{Shpilka03} improved the bound over small finite fields to $3n^2-o(n^2)$ over $\F_2$ for bilinear and quadratic circuits. Bl\"aser also characterized the algebras of minimal bilinear complexity~\cite{Blaser04SICOMP} and proved that $3\times 3$ matrix multiplication needs at least $19$ multiplications~\cite{Blaser2003}. This last bound has recently been raised over $\F_2$ by computer-assisted methods that output machine-checkable certificates: Wang~\cite{Wang26Automated} proved a bound of $20$, and then $21$~\cite{Wang26ThreeByThree}. The additive cost of $2\times 2$ algorithms has also been studied~\cite{Bshouty95}.
+
+\paragraph{Symmetry and structure of optimal algorithms.}
+Our reduction to six hyperplane orbits (Section~\ref{sec:model}) rests on the symmetry group of $M_2$. De~Groote determined the isotropy group of a bilinear mapping~\cite{deGroote78I} and proved that optimal $7$-product bilinear algorithms for $M_2$ are unique up to this symmetry~\cite{DeGroote1978}; he also treated the pair of products $xy$ and $yx$ for $x,y\in M_2(K)$~\cite{deGroote78III}. Burichenko computed the automorphism group of Strassen's algorithm~\cite{Burichenko14}, gave an independent proof of de~Groote's uniqueness theorem, and developed a general theory of symmetries of matrix multiplication algorithms~\cite{Burichenko15,Burichenko22}. Chiantini, Ikenmeyer, Landsberg, and Ottaviani~\cite{ChiantiniILO19} gave a geometric account of the same symmetry group and of the family of Strassen decompositions, and Ikenmeyer and Lysikov~\cite{IkenmeyerLysikov19} gave a basis-independent proof that Strassen's algorithm exists. Bilinear complexity results of Strassen~\cite{Strassen1983} and Bl\"aser~\cite{Blaser2003} developed matrix-commutator and substitution techniques that we adapt to the hyperplane-restricted problems in Section~\ref{sec:quadratic}.
+
+\paragraph{Approximate and border complexity.}
+Approximate computation behaves differently. Bini, Capovani, Romani, and Lotti~\cite{BiniEtAl1979} computed $M_2$ with one entry set to zero using five approximate multiplications, whereas the exact complexity of that restriction is six. For the full problem, Landsberg~\cite{Landsberg06} proved that the border rank of $M_2$ is seven, Hauenstein, Ikenmeyer, and Landsberg~\cite{HauensteinIL13} gave a second proof through explicit equations, and Bl\"aser, Christandl, and Zuiddam~\cite{BlaserCZ18} proved that the border support rank over $\C$ and the support rank over every field are also seven. In the unbounded fan-in model, Spiizer~\cite{Spiizer2026} exhibited a $7$-product $\delta^2$-approximate circuit for $\C^3$, although the exact complexity there is $\Cinf(\C^3)=9$~\cite{Lee2026DivAlg}. Our results concern exact computation only.
+
+\paragraph{Beyond bilinear circuits.}
+All of the results above restrict the form of the computation: each product multiplies two linear forms, or the computation is a bilinear or approximate scheme. General arithmetic circuits for matrix product are far less understood. Raz and Shpilka~\cite{RazShpilka03} proved superlinear lower bounds on the number of edges of constant-depth circuits with arbitrary gates, and Raz~\cite{Raz03} proved an $\Omega(m^2\log m)$ lower bound for circuits with bounded coefficients. Hrube\v{s}, Wigderson, and Yehudayoff~\cite{HrubesWY11} related noncommutative circuit lower bounds to the classical sum-of-squares problem. For a broad view of arithmetic circuit lower bounds we refer to the surveys of Shpilka and Yehudayoff~\cite{ShpilkaYehudayoff10} and Bl\"aser~\cite{Blaser13Survey} and to the monograph of B\"urgisser, Clausen, and Shokrollahi~\cite{BurgisserCS97}.
+
+The model of this paper (Definition~A.1 of~\cite{Spiizer2026}, formalized in Section~\ref{sec:model}) lies between these two worlds. Product gates may have any number of inputs and circuits may have any depth, so a gate can multiply high-degree polynomials computed earlier, and the classical homogenization argument that reduces a division-free circuit to a quadratic one~\cite{Strassen1973,Winograd1971} no longer applies: high-degree cross terms can cancel across deep gates. Spiizer~\cite{Spiizer2026} introduced \emph{partial homogenization} (Lemma~E.13 and Corollary~E.14 there, building on depth-$3$ arguments of~\cite{RSV2000,ShpilkaWigderson2001}) and \emph{single-gate hyperplane restriction} (Lemma~E.18) and proved
 \[
-  \Cinf(M_2) \;=\; 7 \qquad \bigl(\forall F \text{ field with } (2 : F) \neq 0\bigr).
+  6 \;\le\; \Cinf(M_2) \;\le\; 7 \qquad \text{over } \R.
+\]
+The lower bound follows because $K=4$ linearly independent quadratic outputs give at most $K+2=6$ through partial homogenization. Whether $\Cinf(M_2)=7$ was left open (Section~3, Theorem~1.6, and Corollary~E.17 of~\cite{Spiizer2026}).
+
+\paragraph{Lower-bound techniques.}
+Our proof combines three families of algebraic lower-bound tools. The first is degree and factorization arguments, which go back to Strassen's degree bound~\cite{Strassen73Degree} and to the Baur and Strassen bound for partial derivatives~\cite{BaurStrassen83}. The second is rank measures on spaces of derivatives, introduced in the partial-derivative method of Nisan and Wigderson~\cite{NisanWigderson96} and used for depth-$3$ circuits in~\cite{RSV2000,ShpilkaWigderson2001}. The third is the rank of the Hessian matrix: Mignon and Ressayre~\cite{MignonRessayre04} used it to obtain a quadratic lower bound for the permanent versus determinant problem in characteristic zero, and Cai, Chen, and Li~\cite{CaiChenLi10} extended that bound to every characteristic other than two. Quadratic lower bounds of a related flavor are known for homogeneous algebraic branching programs~\cite{Kumar19}. Our symmetric Hessian minors (Section~\ref{sec:hessian_orbit1}) are a characteristic-free form of this third tool. Where an argument needs to divide by~$2$, we split the proof and give a separate characteristic-$2$ lemma (Lemmas~\ref{lem:char2_o3b} and~\ref{lem:char2_o3a_22}), so the conclusion holds in every characteristic.
+
+\paragraph{Finite fields and characteristic two.}
+Over finite fields one must distinguish polynomials from the functions they define. Our theorems concern formal polynomial identities (Remark~\ref{rem:limits}). In the functional model over $\F_2$, Mirwald and Schnorr~\cite{MirwaldSchnorr92} proved that quadratic circuits are optimal for quadratic Boolean maps with one or two outputs; Boyar and Find~\cite{BoyarFind18} note that the general multi-output case is open, and multiplicative complexity over the basis $(\wedge,\oplus,1)$ has been studied in~\cite{BoyarPeraltaPochuev00}. Morse~\cite{Morse26} recently proved that the functional multiplicative complexity of multiplying two four-term binary polynomials is exactly nine, with a Lean~4 formalization. For depth-$3$ circuits, exponential lower bounds over finite fields are known both in the algebra of polynomials~\cite{GrigorievKarpinski98} and in the algebra of functions~\cite{GrigorievRazborov00}. Finally, Hrube\v{s} and Yehudayoff~\cite{HrubesYehudayoff11Ring} showed that commutative ring extensions do not reduce circuit complexity over algebraically closed fields and that division gates can be removed efficiently over any field. Theorem~\ref{thm:main_char_ne2} needs no such transfer, since its proof works directly over an arbitrary field.
+
+\subsection{Why Existing Proofs Stop at \texorpdfstring{$6$}{6}}\label{sec:intro-barriers}
+Closing $6$ vs.\ $7$ for arbitrary-depth $\Cinf(M_2)$ faces four distinct barriers:
+\begin{enumerate}
+  \item \emph{Non-abelian hyperplane orbits:} Killing the first product gate restricts $M_2$ to an arbitrary hyperplane $\ker\ell$. Over $\Cinf$, one must prove $\Cinf(M_2|_{\ker\ell}) \ge 6$ simultaneously for \emph{every} nonzero hyperplane $\ell$, across six distinct $\GL_2(F)^3 \rtimes \Z_2$ orbits---not merely $a_{22}=0$.
+  \item \emph{Orbit~$1$ ($a_{22}=0$) contains rank-$2$ targets:} Its outputs $a_{21}b_{11}, a_{21}b_{12}$ are reducible degree-$2$ products, violating the hypothesis of Lemma~E.13 of~\cite{Spiizer2026}.
+  \item \emph{Positive-characteristic obstruction in Lemma~E.13:} Spiizer's proof of Lemma~E.13 expands $\log\bigl(\prod_j (1 + \alpha_{i,j}/u)\bigr)$ in formal power series and extracts Newton power sums dividing by $1, 2, \dots, D-3$, which fails whenever $\mathrm{char}(F) \le D-3$.
+  \item \emph{The fatal Orbit~$3\mathrm{a}$ ($a_{11} + b_{22} = 0$) singular line:} Even in characteristic~$0$, Orbit~$3\mathrm{a}$ contains the exact rank-$2$ target polynomial $c_{12} = a_{11}(b_{12} - a_{12}) = xy$ in its span. Thus Lemma~E.13 literally fails on Orbit~$3\mathrm{a}$: one gate can compute $xy$ directly while the remaining four gates carry $(xy + L_{k,r} + d_{k,r})$ terms at top degree~$D$.
+\end{enumerate}
+
+\subsection{Main Theorems}\label{sec:intro-results}
+
+\begin{theorem}[Exact Complexity $\Cinf(M_2) = 7$ over Every Field]\label{thm:main_char_ne2}
+Let $F$ be any field, of any characteristic. Then every unbounded fan-in division-free arithmetic circuit $C$ (Definition~A.1 of~\cite{Spiizer2026}) over $F$ computing $M_2$ has at least $7$ product gates, and Strassen's $7$-product circuit matches this bound over every field:
+\[
+  \Cinf(M_2) \;=\; 7 \qquad \bigl(\forall F \text{ field}\bigr).
 \]
 \end{theorem}
 
 \begin{corollary}[Characteristic Zero]\label{cor:char_zero}
 Over every field $F$ of characteristic $0$ (including $\Q, \R, \C$), $\Cinf(M_2) = 7$.
+\end{corollary}
+
+\begin{corollary}[Characteristic Two]\label{cor:char_two}
+Over every field $F$ with $(2 : F) = 0$, and in particular over $\F_2$, $\Cinf(M_2) = 7$. Thus characteristic~$2$ admits no saving over Strassen's circuit in the exact model of Definition~A.1.
 \end{corollary}
 
 In fact, we obtain an orbit-by-orbit complexity classification across the six hyperplane orbits of $M_2|_{\ker \ell}$:
@@ -103,7 +134,7 @@ Let $\ell(A, B) = \tr(UA + VB) \neq 0$ be any nonzero homogeneous linear form ov
 \begin{enumerate}
   \item Over \emph{every} field $F$ (including $\F_2$), $\ell$ is $\GL_2(F)^3 \rtimes \Z_2$-equivalent to exactly one of the six canonical hyperplanes $\mathrm{Orbit}~1, 2, 3\mathrm{a}, 3\mathrm{b}, 4, 5$ in Table~\ref{tab:orbits}.
   \item Over \emph{every} field $F$ (including $\F_2$), $\Cinf(\mathrm{Orbit}~1) = 6$, and $\Cinf(M_2) \le 7$.
-  \item Over every field $F$ with $(2 : F) \neq 0$, $\Cinf(\mathrm{Orbit}~2) = \Cinf(\mathrm{Orbit}~3\mathrm{a}) = 6$, and $6 \le \Cinf(\mathrm{Orbit}~k) \le 7$ for $k \in \{3\mathrm{b}, 4, 5\}$.
+  \item Over \emph{every} field $F$ (including $\F_2$), $\Cinf(\mathrm{Orbit}~2) = \Cinf(\mathrm{Orbit}~3\mathrm{a}) = 6$, and $6 \le \Cinf(\mathrm{Orbit}~k) \le 7$ for $k \in \{3\mathrm{b}, 4, 5\}$.
 \end{enumerate}
 \end{theorem}
 
@@ -119,14 +150,37 @@ Let $\ell(A, B) = \tr(UA + VB) \neq 0$ be any nonzero homogeneous linear form ov
 Orbit & Canonical $\ell = 0$ & Matrix Invariant & $3\times 3$ Rank & Complexity Status \\
 \midrule
 $\mathrm{Orbit}~1$ & $a_{22} = 0$ & $\{\rk U, \rk V\} = \{0,1\}$ & $16/20$ & $\Cinf = 6$ (all $F$, incl.\ $\F_2$; Thm.~\ref{thm:orbit1}) \\
-$\mathrm{Orbit}~2$ & $a_{11} + a_{22} = 0$ & $\{\rk U, \rk V\} = \{0,2\}$ & $20/20$ & $\Cinf = 6$ ($\mathrm{char}\neq 2$; $6$-gate UB all $F$) \\
-$\mathrm{Orbit}~3\mathrm{a}$ & $a_{11} + b_{22} = 0$ & $\rk U = \rk V = 1,\; VU = 0$ & $19/20$ & $\Cinf = 6$ ($\mathrm{char}\neq 2$; $6$-gate UB all $F$; Thm.~\ref{thm:orbit3a}) \\
-$\mathrm{Orbit}~3\mathrm{b}$ & $a_{11} + b_{11} = 0$ & $\rk U = \rk V = 1,\; VU \neq 0$ & $20/20$ & $6 \le \Cinf \le 7$ ($\mathrm{char}\neq 2$; Thm.~\ref{thm:e13}) \\
-$\mathrm{Orbit}~4$ & $a_{11} + a_{22} + b_{11} = 0$ & $\{\rk U, \rk V\} = \{1,2\}$ & $20/20$ & $6 \le \Cinf \le 7$ ($\mathrm{char}\neq 2$; Thm.~\ref{thm:e13}) \\
-$\mathrm{Orbit}~5$ & $a_{11} + a_{22} + b_{11} + b_{22} = 0$ & $\rk U = \rk V = 2$ & $20/20$ & $6 \le \Cinf \le 7$ ($\mathrm{char}\neq 2$; Thm.~\ref{thm:e13}) \\
+$\mathrm{Orbit}~2$ & $a_{11} + a_{22} = 0$ & $\{\rk U, \rk V\} = \{0,2\}$ & $20/20$ & $\Cinf = 6$ (all $F$; Thm.~\ref{thm:e13}) \\
+$\mathrm{Orbit}~3\mathrm{a}$ & $a_{11} + b_{22} = 0$ & $\rk U = \rk V = 1,\; VU = 0$ & $19/20$ & $\Cinf = 6$ (all $F$; Thm.~\ref{thm:orbit3a}) \\
+$\mathrm{Orbit}~3\mathrm{b}$ & $a_{11} + b_{11} = 0$ & $\rk U = \rk V = 1,\; VU \neq 0$ & $20/20$ & $6 \le \Cinf \le 7$ (all $F$; Thm.~\ref{thm:e13}) \\
+$\mathrm{Orbit}~4$ & $a_{11} + a_{22} + b_{11} = 0$ & $\{\rk U, \rk V\} = \{1,2\}$ & $20/20$ & $6 \le \Cinf \le 7$ (all $F$; Thm.~\ref{thm:e13}) \\
+$\mathrm{Orbit}~5$ & $a_{11} + a_{22} + b_{11} + b_{22} = 0$ & $\rk U = \rk V = 2$ & $20/20$ & $6 \le \Cinf \le 7$ (all $F$; Thm.~\ref{thm:e13}) \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+\subsection{Overview of the Proof}\label{sec:intro-overview}
+
+We address the four barriers of Section~\ref{sec:intro-barriers} as follows:
+\begin{enumerate}
+  \item We formalize the hyperplane restriction of~\cite[Lemma~E.18]{Spiizer2026} together with a complete $\GL_2(F)^3\rtimes\Z_2$ classification into six hyperplane orbits over arbitrary fields, including $\F_2$ (Section~\ref{sec:model}).
+  \item We close Orbit~$1$ over every field by topological variable elimination, obtaining $\Cinf = 6$ (Theorem~\ref{thm:orbit1}).
+  \item We prove a uniform quadratic bound $C_2 \ge 6$ on the remaining five orbits, using an idempotent-projection proof of Strassen's commutator bound~\cite{Strassen1983} and a confinement argument in the unique factorization domain $F[W]$ (Section~\ref{sec:quadratic}).
+  \item We replace the power-series logarithm of~\cite[Lemma~E.13]{Spiizer2026} by the division-free polynomial substitution $\psi_{\mathrm{hom}}(z) = t\,\pi_{\ell_0}(z) + u\,v_1$, which extends partial homogenization to every field for Orbits~$2, 3\mathrm{b}, 4, 5$ (Section~\ref{sec:e13}).
+  \item We close Orbit~$3\mathrm{a}$ by \emph{singular-line partial homogenization}: we freeze the factors other than $xy$ through $\psi_{\mathrm{hom}}$, use the weighted grading $w(x) = w(y) = 1$, $w(z') = 2$, and take a rank-$4$ Jacobian section at $x = y = 0$ (Section~\ref{sec:orbit3a}).
+\end{enumerate}
+The hypothesis $(2 : F) \neq 0$ enters at only two steps, and at each we treat characteristic~$2$ by a separate lemma (Lemmas~\ref{lem:char2_o3b} and~\ref{lem:char2_o3a_22}).
+
+\subsection{Computer Assistance and Formal Verification}\label{sec:intro-verification}
+
+Computer search has become central to the study of small matrix formats: reinforcement learning~\cite{Fawzi22AlphaTensor} and flip-graph random walks~\cite{KauersMoosbauer23} have found new upper bounds, and certificate-producing searches have found new lower bounds~\cite{Wang26Automated,Wang26ThreeByThree}. Formal verification of related multiplication algorithms has also appeared, including a machine-verified proof of the correctness of Toom--Cook multiplication with integer evaluation points~\cite{NanniyurJayanti26} and the Lean~4 formalization of~\cite{Morse26}. Every theorem in this paper is verified in Lean~4~\cite{deMouraUllrich21} with Mathlib~\cite{mathlib20}, using only the standard axioms, and independently checked by an exact symbolic verifier over $\Q$ and small finite fields (Section~\ref{sec:formal}).
+
+\subsection{Open Directions and Organization}\label{sec:intro-open}
+
+Three extensions remain open (Section~\ref{sec:scope}). First, the exact values of $\Cinf$ on Orbits~$3\mathrm{b}, 4, 5$. Second, the model with division gates; division-free and division-allowing complexity are related by classical elimination results~\cite{Strassen1973,HrubesYehudayoff11Ring}, and the cost of divisions in fast multiplication has recently been quantified for Toom--Cook interpolation~\cite{NissimSchwartzSpiizer26}. Third, larger formats $M_n$ with $n \ge 3$, where even the bilinear complexity is unknown~\cite{Blaser2003,Wang26ThreeByThree}, and approximate complexity, where the bounds above do not apply~\cite{BiniEtAl1979,Landsberg06}.
+
+\paragraph{Organization.}
+Section~\ref{sec:model} recalls the circuit model and classifies the six hyperplane orbits. Section~\ref{sec:hessian_orbit1} develops symmetric Hessian minors and closes Orbit~$1$. Section~\ref{sec:quadratic} proves the quadratic bound $C_2 \ge 6$. Section~\ref{sec:e13} extends partial homogenization to every field and closes Orbits~$2, 3\mathrm{b}, 4, 5$. Section~\ref{sec:orbit3a} closes Orbit~$3\mathrm{a}$ and assembles the main theorems. Section~\ref{sec:formal} describes the Lean~4 formalization and the symbolic verifier, and Section~\ref{sec:scope} discusses scope and open problems.
 
 \section{Circuit Model, Hyperplane Reduction, and Six Orbits}\label{sec:model}
 
@@ -163,7 +217,7 @@ Over \emph{every} field $F$ (finite or infinite, including $\F_2$), every nonzer
 \end{proposition}
 
 \begin{proof}
-Write $\ell(A, B) = \tr(UA + VB)$ with $(U, V) \in M_2(F)^2 \setminus \{(0, 0)\}$. For $X, Y, Z \in \GL_2(F)$, substituting $(A', B') = (X A Y, Y^{-1} B Z)$ satisfies $M_2(A', B') = X M_2(A, B) Z$, an invertible $F$-linear automorphism of the $4$-dimensional target space $\affspan_F\{c_{11}, c_{12}, c_{21}, c_{22}\}$, while $\tr(U A' + V B') = \tr((Y U X) A + (Z V Y^{-1}) B)$. Similarly, transposition $(A, B) \mapsto (B^{\mathsf{T}}, A^{\mathsf{T}})$ maps $M_2(A, B) \mapsto M_2(A, B)^{\mathsf{T}}$ and sends $(U, V) \mapsto (V^{\mathsf{T}}, U^{\mathsf{T}})$. Because invertible linear variable changes and target automorphisms preserve $\affspan_F(\{1, X_v\} \cup \{q_j : j < k\})$ gate-by-gate without changing \code{CircuitSeq} length, we only need to classify $(U, V) \neq (0, 0)$ under $(U, V) \mapsto (Y U X, Z V Y^{-1})$ and $(U, V) \mapsto (V^{\mathsf{T}}, U^{\mathsf{T}})$. Applying transposition if $\rk(U) < \rk(V)$, assume $\rk(U) \ge \rk(V)$, leaving six rank cases in $\{0,1,2\}$:
+Write $\ell(A, B) = \tr(UA + VB)$ with $(U, V) \in M_2(F)^2 \setminus \{(0, 0)\}$. For $X, Y, Z \in \GL_2(F)$, substituting $(A', B') = (X A Y, Y^{-1} B Z)$ satisfies $M_2(A', B') = X M_2(A, B) Z$, an invertible $F$-linear automorphism of the $4$-dimensional target space $\affspan_F\{c_{11}, c_{12}, c_{21}, c_{22}\}$, while $\tr(U A' + V B') = \tr((Y U X) A + (Z V Y^{-1}) B)$. Similarly, transposition $(A, B) \mapsto (B^{\mathsf{T}}, A^{\mathsf{T}})$ maps $M_2(A, B) \mapsto M_2(A, B)^{\mathsf{T}}$ and sends $(U, V) \mapsto (V^{\mathsf{T}}, U^{\mathsf{T}})$. Because invertible linear variable changes and target automorphisms preserve $\affspan_F(\{1, X_v\} \cup \{q_j : j < k\})$ gate-by-gate without changing \code{CircuitSeq} length, we only need to classify $(U, V) \neq (0, 0)$ under $(U, V) \mapsto (Y U X, Z V Y^{-1})$ and $(U, V) \mapsto (V^{\mathsf{T}}, U^{\mathsf{T}})$. Applying transposition if $\rk(U) < \rk(V)$, assume $\rk(U) \ge \rk(V)$, leaving five rank pairs (six orbits) in $\{0,1,2\}$:
 \begin{enumerate}
   \item $\rk(U) = 1, \rk(V) = 0$: Standard row-column equivalence $Y U X = E_{22} = \begin{psmallmatrix}0&0\\0&1\end{psmallmatrix}$ yields $a_{22} = 0$ ($\mathrm{orbit1}$).
   \item $\rk(U) = 2, \rk(V) = 0$: Take $Y = I_2, X = U^{-1}$ so $(U, V) \mapsto (I_2, 0)$, yielding $a_{11} + a_{22} = 0$ ($\mathrm{orbit2}$).
@@ -200,13 +254,25 @@ Write $(f_0, f_1, f_2, f_3) := \mathrm{orbitPolys}\,F\,\mathrm{orb}$ for the fou
     \bottomrule
   \end{tabularx}
   \end{center}
-  Hence, whenever $(2 : F) \neq 0$, no nonzero rank-$\le 2$ quadratic $\ell_1 \ell_2$ lies in $\affspan_F\{f_0, f_1, f_2, f_3\}$ on Orbits~$2, 3\mathrm{b}, 4, 5$ (\code{orbit\_no\_rank2}); while over \emph{every} field $F$ on Orbit~$3\mathrm{a}$, any rank-$\le 2$ linear combination forces $\alpha_0 = \alpha_2 = \alpha_3 = 0$, leaving only multiples of $f_1 = x_0(x_5 - x_1)$ (\code{orbit3a\_unique\_rank2\_line}).
+  Hence, over \emph{every} field $F$ (Orbit~$3\mathrm{b}$ in characteristic~$2$ via Lemma~\ref{lem:char2_o3b}), no nonzero rank-$\le 2$ quadratic $\ell_1 \ell_2$ lies in $\affspan_F\{f_0, f_1, f_2, f_3\}$ on Orbits~$2, 3\mathrm{b}, 4, 5$ (\code{orbit\_no\_rank2}); while over \emph{every} field $F$ on Orbit~$3\mathrm{a}$, any rank-$\le 2$ linear combination forces $\alpha_0 = \alpha_2 = \alpha_3 = 0$, leaving only multiples of $f_1 = x_0(x_5 - x_1)$ (\code{orbit3a\_unique\_rank2\_line}).
   \item Over \emph{every} field $F$, each orbit $2, 3\mathrm{a}, 3\mathrm{b}, 4, 5$ admits a target polynomial $f_k$ whose $4 \times 4$ principal Hessian minor has determinant $+1$: specifically $(0,3,1,5)$ of $H_2(f_0)$ on $\mathrm{orbit2}$; and $(0,4,1,6)$ of $H_2(f_0)$ ($\mathrm{orbit3a}, \mathrm{orbit5}$) and $H_2(f_1)$ ($\mathrm{orbit3b}, \mathrm{orbit4}$) (\code{orbit\_has\_hessian\_rank4}).
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
-For~(1), every column $j$ of $u w^{\mathsf{T}} + w u^{\mathsf{T}}$ equals $w_j u + u_j w$, so on any $3$-element row subset $\{i_1,i_2,i_3\}$ and column subset $\{j_1,j_2,j_3\}$ the $3\times 3$ determinant splits by multilinearity into a sum of $2^3 = 8$ determinants of matrices whose columns are scalar multiples of only $u|_{I}$ or $w|_{I}$; by pigeonhole, at least two columns of every summand are proportional, so its determinant vanishes over every commutative ring $F$ (requiring no division by~$2$ or matrix rank theorems). Parts~(2) and~(3) follow by direct polynomial evaluation of the listed $3 \times 3$ and $4 \times 4$ submatrices: for instance, on $\mathrm{orbit3b}$, $f_0 = -x_0^2 + x_1 x_5$ gives $(0,1,5) \times (0,1,5)$ minor $\begin{psmallmatrix}-2\alpha_0 & 0 & 0\\0 & 0 & \alpha_0\\0 & \alpha_0 & 0\end{psmallmatrix}$ of determinant $2\alpha_0^3$ (vanishing iff $\alpha_0 = 0$ when $(2 : F) \neq 0$), and for~(3) each $4\times 4$ witness is a block direct sum of two $\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$ blocks, of determinant $(-1)(-1) = 1 \neq 0$ over every field $F$.
+For~(1), every column $j$ of $u w^{\mathsf{T}} + w u^{\mathsf{T}}$ equals $w_j u + u_j w$, so on any $3$-element row subset $\{i_1,i_2,i_3\}$ and column subset $\{j_1,j_2,j_3\}$ the $3\times 3$ determinant splits by multilinearity into a sum of $2^3 = 8$ determinants of matrices whose columns are scalar multiples of only $u|_{I}$ or $w|_{I}$; by pigeonhole, at least two columns of every summand are proportional, so its determinant vanishes over every commutative ring $F$ (requiring no division by~$2$ or matrix rank theorems). Parts~(2) and~(3) follow by direct polynomial evaluation of the listed $3 \times 3$ and $4 \times 4$ submatrices: for instance, on $\mathrm{orbit3b}$, $f_0 = -x_0^2 + x_1 x_5$ gives $(0,1,5) \times (0,1,5)$ minor $\begin{psmallmatrix}-2\alpha_0 & 0 & 0\\0 & 0 & \alpha_0\\0 & \alpha_0 & 0\end{psmallmatrix}$ of determinant $2\alpha_0^3$. In every listed minor other than this one, each diagonal entry of $H_2$ that occurs has zero cofactor, so these minors equal $\pm\alpha_r^3$ with no factor of~$2$ and the conclusions of~(2) for Orbits~$2, 3\mathrm{a}, 4, 5$, and for $\alpha_1, \alpha_2, \alpha_3$ on Orbit~$3\mathrm{b}$, hold over every field. The remaining coefficient $\alpha_0$ on Orbit~$3\mathrm{b}$ is the only point where the characteristic enters, and we split: if $(2 : F) \neq 0$, the minor $2\alpha_0^3 = 0$ forces $\alpha_0 = 0$; if $(2 : F) = 0$, Lemma~\ref{lem:char2_o3b} forces $\alpha_0 = 0$. For~(3) each $4\times 4$ witness is a block direct sum of two $\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$ blocks, of determinant $(-1)(-1) = 1 \neq 0$ over every field $F$.
+\end{proof}
+
+\begin{lemma}[Characteristic-$2$ Branch for Orbit~$3\mathrm{b}$]\label{lem:char2_o3b}
+Let $F$ be any field (the case of interest is $(2 : F) = 0$) and let $\ell_1, \ell_2$ be homogeneous linear forms over~$F$. If $\alpha_0(-x_0^2 + x_1 x_5) = \ell_1 \ell_2$ with $\alpha_0 \in F$, then $\alpha_0 = 0$. Consequently, on Orbit~$3\mathrm{b}$, a rank-$\le 2$ combination $\sum_r \alpha_r f_r = \ell_1\ell_2$ with $\alpha_1 = \alpha_2 = \alpha_3 = 0$ has $\alpha_0 = 0$ (\code{orbit3b\_g0\_eq\_zero\_of\_rank2}).
+\end{lemma}
+
+\begin{proof}
+Write $\ell_1 = \sum_i u_i x_i$ and $\ell_2 = \sum_i w_i x_i$, and compare both sides at the points $e_0, e_1, e_5, e_0 + e_1, e_1 + e_5$ of $F^7$:
+\[
+  u_0 w_0 = -\alpha_0,\quad u_1 w_1 = 0,\quad u_5 w_5 = 0,\quad u_0 w_1 + u_1 w_0 = 0,\quad u_1 w_5 + u_5 w_1 = \alpha_0 .
+\]
+Suppose $\alpha_0 \neq 0$. If $u_5 = 0$, then $u_1 w_5 = \alpha_0 \neq 0$, so $u_1 \neq 0$, hence $w_1 = 0$, hence $u_1 w_0 = 0$ and $w_0 = 0$, contradicting $u_0 w_0 = -\alpha_0 \neq 0$. If $w_5 = 0$, the same argument with the roles of $u$ and $w$ exchanged gives $u_0 = 0$, the same contradiction. No division by~$2$ occurs, so the argument holds over every field.
 \end{proof}
 
 \begin{theorem}[Orbit~1 Lower Bound over Every Field]\label{thm:orbit1}
@@ -241,7 +307,7 @@ Each $\pi(\sigma(f_j))$ lies in
 Quotienting by the affine span $\affspan_F\{1, a_{11}, a_{21}, b_{11}, b_{12}\}$ (whose degree-$2$ homogeneous part is~$0$) shows that the four distinct degree-$2$ monomials $\{a_{11}b_{11}, a_{11}b_{12}, a_{21}b_{11}, a_{21}b_{12}\}$ lie in $\affspan_F\{\homcomp_2(\pi(q_{\mathrm{cur}}(k))) : k \in A\}$. Because distinct monomials are linearly independent over \emph{every} field $F$ (including $\F_2$), the spanning set has size $|A| \ge 4$. Combining this with $|A| + |E| \le m$ and $|E| = 2$ yields $m \ge 4 + 2 = 6$. Conversely, setting $a_{22} = 0$ in Strassen's $7$-product circuit (Lemma~\ref{lem:upper_bounds}) annihilates $M_4 = a_{22}(b_{21} - b_{11}) = 0$, leaving $6$ products.
 \end{proof}
 
-\section{Quadratic Span Bound \texorpdfstring{$C_2 \ge 6$}{C\_2 >= 6} via Commutator Rank and UFD Confinement}
+\section{Quadratic Span Bound \texorpdfstring{$C_2 \ge 6$}{C\_2 >= 6} via Commutator Rank and UFD Confinement}\label{sec:quadratic}
 
 Before eliminating high-degree gates ($D \ge 3$), we rule out depth-$2$ (quadratic-span) $5$-product realizations across Orbits~$2, 3\mathrm{a}, 3\mathrm{b}, 4, 5$. Write $A' \sqcup B'$ for the $7$-variable split obtained by deleting the hyperplane pivot variable from $\{a_{11},a_{12},a_{21},a_{22}\}$ and $\{b_{11},b_{12},b_{21},b_{22}\}$: specifically $(|A'|, |B'|) = (3, 4)$ on Orbit~$2$, and $(|A'|, |B'|) = (4, 3)$ on Orbits~$3\mathrm{a}, 3\mathrm{b}, 4, 5$.
 
@@ -278,10 +344,10 @@ so every column of $[X, Y]$ lies inside the subspace spanned by $\{y_{j,b}, y_{j
 For~(2), because $F[W]$ is a unique factorization domain in which every nonzero homogeneous degree-$1$ polynomial is prime (irreducible) and units are nonzero scalars $F^\times$, picking any index $k_1 \in I$ (which exists since $I \neq \emptyset$) fixes $Q_W = r_{k_1}^{-1} u_{k_1} w_{k_1}$. Because $Q_W \neq 0$, both $u_{k_1}$ and $w_{k_1}$ are nonzero homogeneous linear forms, hence prime in $F[W]$. For every $k \in I$, $u_k w_k = r_k r_{k_1}^{-1} u_{k_1} w_{k_1}$ forces each linear factor $u_k, w_k$ to be a scalar multiple of either $u_{k_1}$ or $w_{k_1}$, putting all $\{u_k, w_k : k \in I\}$ inside $\affspan_F\{u_{k_1}, w_{k_1}\}$. Taking $\ell_1 = u_{k_1}, \ell_2 = w_{k_1}$, rank-nullity gives $\dim_F(\ker \ell_1 \cap \ker \ell_2) \ge |W| - 2 \ge 1$.
 \end{proof}
 
-Combining Lemma~\ref{lem:c2_tools}(1)--(2) with Lemma~\ref{lem:hessian} eliminates every $5$-term quadratic decomposition across all five non-trivial orbits over $(2 : F) \neq 0$:
+Combining Lemma~\ref{lem:c2_tools}(1)--(2) with Lemma~\ref{lem:hessian} eliminates every $5$-term quadratic decomposition across all five non-trivial orbits over every field:
 
 \begin{theorem}[Uniform Depth-$2$ Lower Bound]\label{thm:c2}
-Over every field $F$ with $(2 : F) \neq 0$, $C_2(\mathrm{orbitPolys}\,F\,\mathrm{orb}) \ge 6$ for each $\mathrm{orb} \in \{\mathrm{orbit2},\allowbreak\ \mathrm{orbit3a},\allowbreak\ \mathrm{orbit3b},\allowbreak\ \mathrm{orbit4},\allowbreak\ \mathrm{orbit5}\}$ (\code{orbit\_c2\_ge\_six}).
+Over every field $F$, $C_2(\mathrm{orbitPolys}\,F\,\mathrm{orb}) \ge 6$ for each $\mathrm{orb} \in \{\mathrm{orbit2},\allowbreak\ \mathrm{orbit3a},\allowbreak\ \mathrm{orbit3b},\allowbreak\ \mathrm{orbit4},\allowbreak\ \mathrm{orbit5}\}$ (\code{orbit\_c2\_ge\_six}).
 \end{theorem}
 
 \begin{proof}
@@ -289,7 +355,7 @@ Suppose toward a contradiction that five rank-$1$ quadratic forms $u_k w_k$ ($k 
 
 On Orbits~$2, 3\mathrm{b}, 4, 5$, if $r_k = 0$ then Lemma~\ref{lem:hessian}(2) (\code{orbit\_no\_rank2}) forces $u_k w_k = 0$, leaving $\le 4$ nonzero products spanning the $4$-dimensional target space; hence every surviving $u_i w_i$ would lie in $\affspan_F\{f_0,f_1,f_2,f_3\}$ and vanish by \code{orbit\_no\_rank2}, impossible. Thus $K_{\mathrm{nz}} := \{k : r_k \neq 0\} = \{0,\dots,4\}$. On Orbit~$3\mathrm{a}$, if two indices $k_1 \neq k_2$ satisfied $r_{k_1} = r_{k_2} = 0$, then Lemma~\ref{lem:hessian}(2) (\code{orbit3a\_unique\_rank2\_line}) puts both $u_{k_1}w_{k_1}, u_{k_2}w_{k_2} \in F \cdot f_1$ ($f_1 = x_0(x_5 - x_1)$). Evaluating at $x_0 = 0$ kills $f_1$, leaving three linearly independent restrictions $\{f_0|_{x_0=0} = x_1x_6,\; f_2|_{x_0=0} = x_2x_4 + x_3x_6,\; f_3|_{x_0=0} = x_2x_5\}$ spanned by the $\le 3$ remaining products $\{p_k|_{x_0=0} : k \notin \{k_1,k_2\}\}$; each $p_k|_{x_0=0}$ then lies in $\affspan_F\{f_0,f_2,f_3\}|_{x_0=0}$, where its $(2,3,4)\times(2,4,6)$ Hessian minor equals $\alpha_2^3$ (Lemma~\ref{lem:hessian}(2)), forcing $\alpha_2 = 0$ on all three products and excluding $f_2|_{x_0=0}$ from their span, contradiction. Hence on all five orbits $|K_{\mathrm{nz}}| \ge 4$ (with $K_{\mathrm{nz}} = \{0,\dots,4\}$ on $2, 3\mathrm{b}, 4, 5$, and any unique $k_0 \notin K_{\mathrm{nz}}$ on $3\mathrm{a}$ satisfying $u_{k_0}w_{k_0} \in F\cdot x_0(x_5 - x_1)$).
 
-Now split the $7$ coordinates into $A' \sqcup B'$, taking $A' = \{x_0,x_1,x_2\}$, $B' = \{x_3,x_4,x_5,x_6\}$ on Orbit~$2$ (\code{fin7Split34}, $|B'| = 4$) and $A' = \{x_0,x_1,x_2,x_3\}$, $B' = \{x_4,x_5,x_6\}$ on Orbits~$3\mathrm{a}, 3\mathrm{b}, 4, 5$ (\code{fin7Split43}, $|B'| = 3$). Decompose each linear form into its $A'$-part and $B'$-part: $u_k = u_{k,A} + u_{k,B}$ and $w_k = w_{k,A} + w_{k,B}$, so $u_k w_k = u_{k,A}w_{k,A} + u_{k,B}w_{k,B} + u_{k,A}w_{k,B} + u_{k,B}w_{k,A}$. On \emph{all five} orbits, substituting $A' \mapsto 0$ kills every output $f_0, f_1, f_2, f_3$ identically (none of the canonical polynomials in Section~2 contains a pure-$B'$ quadratic monomial). Projecting $f_j = \sum_{k=0}^4 v_{j,k} u_k w_k$ onto its pure-$B'$ homogeneous part (\code{setAZero}) gives $\sum_{k=0}^4 v_{j,k} u_{k,B} w_{k,B} = 0$ for every $j \in \{0,1,2,3\}$. Because $\ker(v) = F \cdot r$, there exists a quadratic form $Q_B \in F[B']_2$ such that
+Now split the $7$ coordinates into $A' \sqcup B'$, taking $A' = \{x_0,x_1,x_2\}$, $B' = \{x_3,x_4,x_5,x_6\}$ on Orbit~$2$ (\code{fin7Split34}, $|B'| = 4$) and $A' = \{x_0,x_1,x_2,x_3\}$, $B' = \{x_4,x_5,x_6\}$ on Orbits~$3\mathrm{a}, 3\mathrm{b}, 4, 5$ (\code{fin7Split43}, $|B'| = 3$). Decompose each linear form into its $A'$-part and $B'$-part: $u_k = u_{k,A} + u_{k,B}$ and $w_k = w_{k,A} + w_{k,B}$, so $u_k w_k = u_{k,A}w_{k,A} + u_{k,B}w_{k,B} + u_{k,A}w_{k,B} + u_{k,B}w_{k,A}$. On \emph{all five} orbits, substituting $A' \mapsto 0$ kills every output $f_0, f_1, f_2, f_3$ identically (none of the canonical polynomials in Section~\ref{sec:model} contains a pure-$B'$ quadratic monomial). Projecting $f_j = \sum_{k=0}^4 v_{j,k} u_k w_k$ onto its pure-$B'$ homogeneous part (\code{setAZero}) gives $\sum_{k=0}^4 v_{j,k} u_{k,B} w_{k,B} = 0$ for every $j \in \{0,1,2,3\}$. Because $\ker(v) = F \cdot r$, there exists a quadratic form $Q_B \in F[B']_2$ such that
 \[
   u_{k,B} w_{k,B} = r_k Q_B \qquad \text{for every } k \in \{0,1,2,3,4\}.
 \]
@@ -343,8 +409,8 @@ Over \emph{every} field $F$, if $q \in F[X_0,\dots,X_6]$ lies in $\affspan_F\big
 Since $H_2$ vanishes on degree-$\le 1$ polynomials and is $F$-linear, writing $b_r = \sum_{i=0}^6 v_{r,i} X_i$ and expanding $q = (\text{affine}) + \sum_t c_t m_{t,1} m_{t,2}$ in the basis $\{b_0, b_1, b_2\}$ produces scalars $\lambda_{r,s} \in F$ such that $H_2(q) = \sum_{r,s=0}^2 \lambda_{r,s} (v_r v_s^{\mathsf{T}} + v_s v_r^{\mathsf{T}})$. Every column of $H_2(q)$ lies in $\affspan_F\{v_0, v_1, v_2\} \le F^7$ of dimension $\le 3$, so $\rk\,H_2(q) \le 3$ and all $4 \times 4$ submatrices are singular.
 \end{proof}
 
-\begin{theorem}[Arbitrary-Depth Lemma~E.13 over $\mathrm{char}(F) \neq 2$]\label{thm:e13}
-Over every field $F$ with $(2 : F) \neq 0$ and every $\mathrm{orb} \in \{\mathrm{orbit2},\allowbreak \mathrm{orbit3b},\allowbreak \mathrm{orbit4},\allowbreak \mathrm{orbit5}\}$, every unbounded fan-in arithmetic circuit $C$ computing $\mathrm{orbitPolys}\,F\,\mathrm{orb}$ satisfies $6 \le C.\mathrm{productCount}$ (\code{lemma\_e13\_arbitrary\_depth}, \code{orbit\_e13\_c\_infty\_ge\_six}).
+\begin{theorem}[Arbitrary-Depth Lemma~E.13 over Every Field]\label{thm:e13}
+Over every field $F$ and every $\mathrm{orb} \in \{\mathrm{orbit2},\allowbreak \mathrm{orbit3b},\allowbreak \mathrm{orbit4},\allowbreak \mathrm{orbit5}\}$, every unbounded fan-in arithmetic circuit $C$ computing $\mathrm{orbitPolys}\,F\,\mathrm{orb}$ satisfies $6 \le C.\mathrm{productCount}$ (\code{lemma\_e13\_arbitrary\_depth}, \code{orbit\_e13\_c\_infty\_ge\_six}).
 \end{theorem}
 
 \begin{proof}
@@ -377,7 +443,7 @@ On Orbit~$3\mathrm{a}$ ($a_{11} + b_{22} = 0$), introduce the invertible linear 
 Let $\mathrm{evalXY0} : F[x, y, z'_0,\dots,z'_4] \to F[z'_0,\dots,z'_4]$ be the specialization setting $x = y = 0$.
 
 \begin{lemma}[Orbit~3a Coordinate Geometry and Rank-$4$ Section]\label{lem:o3a_rank4}
-Over every field $F$ with $(2 : F) \neq 0$:
+Over every field $F$:
 \begin{enumerate}
   \item $\{T_0, T_1, T_2, T_3\}$ are $F$-linearly independent, every rank-$\le 2$ quadratic $\ell_1 \ell_2 \in \affspan_F\{T_0,\allowbreak T_1,\allowbreak T_2,\allowbreak T_3\}$ lies in $F \cdot x y$ (\code{orbit3aCoord\_unique\_rank2\_line}), and $C_2(T_0,\allowbreak T_1,\allowbreak T_2,\allowbreak T_3) \ge 6$ (\code{orbit3aCoord\_c2\_ge\_six}).
   \item For every $\alpha \in F$, the $(z'_1, z'_3, z'_2, z'_4)$ $4\times 4$ minor of $H_2(T_2 - \alpha x y)$ equals $+1$. Likewise $\mathrm{evalXY0}(T_2) = z'_1 z'_3 + z'_2 z'_4$ has $(z'_1, z'_3, z'_2, z'_4)$ $4 \times 4$ minor $+1$. Hence neither $T_2 - \alpha x y$ (for any $\alpha$) nor $\mathrm{evalXY0}(T_2)$ can lie in $\affspan_F(\text{affine} \cup \allowbreak \{m_1 m_2 : m_1,\allowbreak m_2 \in S_3\})$ for any $3$-dimensional homogeneous degree-$1$ subspace $S_3$ (\code{orbit3a\_T2\_not\_in\_xy\_plus\_span3}, \code{orbit3a\_evalXY0\_T2\_not\_in\_span3}).
@@ -388,8 +454,32 @@ Over every field $F$ with $(2 : F) \neq 0$:
 Part~(1) follows by transporting Lemma~\ref{lem:hessian}(2) and Theorem~\ref{thm:c2} along the homogeneous degree-$1$ coordinate equivalence \code{orbit3aCoordEquiv}. For~(2), $T_2 = z'_1 z'_3 + z'_2 z'_4$ does not involve $x$ or $y$, so its $(z'_1, z'_3, z'_2, z'_4)$ $4 \times 4$ Hessian minor equals $\det(\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix} \oplus \begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}) = 1$ unaffected by subtracting $\alpha x y$ or applying $\mathrm{evalXY0}$; Lemma~\ref{lem:hessian_span3} therefore rules out containment in any $3$-form quadratic span (over any $F$).
 \end{proof}
 
+\begin{lemma}[Characteristic-$2$ Branch for Orbit~$3\mathrm{a}$, Subcase $D = 4$, $(v_x, v_y) = (2,2)$]\label{lem:char2_o3a_22}
+Let $F$ be any field (the case of interest is $(2 : F) = 0$). Let $t \in K \subseteq \{0, \dots, 4\}$, $c \in F^\times$, and for $k \in K$ let
+\[
+  P_k = c\,(xy + L_{k,1} + d_{k,1})(xy + L_{k,2} + d_{k,2}),
+\]
+with $L_{k,i}$ homogeneous linear forms and $d_{k,i} \in F$, such that $\deg(P_k - P_t) \le 2$ for every $k \in K$.
+\begin{enumerate}
+  \item For every $k \in K$, $L_{k,1} + L_{k,2} = L_{t,1} + L_{t,2}$ and
+  \[
+    \homcomp_2(P_k - P_t) = c\,(d_{k,1} + d_{k,2} - d_{t,1} - d_{t,2})\,xy + c\,(L_{k,1} - L_{t,1})(L_{k,2} - L_{t,1})
+  \]
+  (\code{d4\_m\_other\_0\_22\_diff\_prod}).
+  \item There are no $\gamma_0, \dots, \gamma_3 \in F$ with $T_j - \gamma_j\, xy \in \affspan_F\{\homcomp_2(P_k - P_t) : k \in K\}$ for all $j$ (\code{orbit3a\_d4\_22\_close\_char\_two}).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), expanding gives $\homcomp_4(P_k) = c\,x^2y^2$, $\homcomp_3(P_k) = c\,xy\,(L_{k,1} + L_{k,2})$ and $\homcomp_2(P_k) = c\,\bigl((d_{k,1} + d_{k,2})\,xy + L_{k,1}L_{k,2}\bigr)$. Since $\deg(P_k - P_t) \le 2$, we get $c\,xy\,(L_{k,1} + L_{k,2} - L_{t,1} - L_{t,2}) = 0$, and $F[x, y, z']$ is an integral domain, so $L_{k,1} + L_{k,2} = L_{t,1} + L_{t,2} =: S$. Then
+\[
+  (L_{k,1} - L_{t,1})(L_{k,2} - L_{t,1}) = L_{k,1}L_{k,2} - L_{t,1}S + L_{t,1}^2 = L_{k,1}L_{k,2} - L_{t,1}L_{t,2},
+\]
+which gives the formula; no division by~$2$ occurs. For~(2), by~(1) each $\homcomp_2(P_k - P_t)$ lies in $\affspan_F\{xy, \pi_k\}$ with $\pi_k := (L_{k,1} - L_{t,1})(L_{k,2} - L_{t,1})$, and $\homcomp_2(P_t - P_t) = 0$. Hence every $T_j$ would lie in the span of $xy$ and the at most four products $\pi_k$ ($k \in K \setminus \{t\}$), that is, of at most five products of two homogeneous linear forms. This contradicts $C_2(T_0, T_1, T_2, T_3) \ge 6$ (Lemma~\ref{lem:o3a_rank4}(1), valid over every field by Lemma~\ref{lem:hessian}(2), Lemma~\ref{lem:char2_o3b}, and Theorem~\ref{thm:c2}).
+\end{proof}
+
 \begin{theorem}[Orbit~3a Lower Bound]\label{thm:orbit3a}
-Over every field $F$ with $(2 : F) \neq 0$, every unbounded fan-in arithmetic circuit $C$ computing $\mathrm{orbitPolys}\,F\,\mathrm{orbit3a}$ satisfies $6 \le C.\mathrm{productCount}$ (\code{orbit3a\_unbounded\_fanin\_lb}).
+Over every field $F$, every unbounded fan-in arithmetic circuit $C$ computing $\mathrm{orbitPolys}\,F\,\mathrm{orbit3a}$ satisfies $6 \le C.\mathrm{productCount}$ (\code{orbit3a\_unbounded\_fanin\_lb}).
 \end{theorem}
 
 \begin{proof}
@@ -414,7 +504,7 @@ where $|\mathrm{ps}_k| = \min(v_x, v_y)$, $|\mathrm{ex}_k| = |v_x - v_y|$ ($u_{\
     \item If $|M_{\mathrm{other}}| = 1$ ($\Pi \propto xy\,u_{\mathrm{ex}}\,\ell_0$, $s=1, e=1$), absorbing $c_{o,k}$ yields $P_k = c_{\mathrm{base}}\allowbreak(xy + L_k + d_k)\allowbreak(u_{\mathrm{ex}} + \alpha_k)\allowbreak(\ell_0 + a_k)$. From $\deg(P_k - P_{i_{\mathrm{top}}}) \le 2$, \code{d4\_m\_other\_1\_diff} forces $\homcomp_2(P_k - P_{i_{\mathrm{top}}}) = M_k \ell_0$ for a linear form $M_k$, placing $T_2 - \alpha_2 xy = M \ell_0$ (\code{orbit3a\_T2\_not\_xy\_plus\_mul\_line}), contradiction.
     \item If $|M_{\mathrm{other}}| = 0$, either $s=1, e=2$ so $(v_x, v_y) \in \{(3,1), (1,3)\}$ (\code{orbit3a\_d4\_31\_close}), where $P_k = c_{\mathrm{base}}\allowbreak(xy + L_k + d_k)\allowbreak(u_{\mathrm{ex}} + \alpha_k)\allowbreak(u_{\mathrm{ex}} + \beta_k)$ satisfies $\mathrm{evalXY0}(\homcomp_2(P_k)) = 0$ (since $x=y=0$ kills $u_{\mathrm{ex}}$ and $xy$, leaving degree $\le 1$ in $z'$), contradicting $\mathrm{evalXY0}(T_2) = T_2 \neq 0$; or $s=2, e=0$ so $(v_x, v_y) = (2,2)$ (\code{orbit3a\_d4\_22\_close}), where $P_k = c_{\mathrm{base}}\allowbreak(xy + L_{k,1} + d_{k,1})\allowbreak(xy + L_{k,2} + d_{k,2})$.
 
-    Note first that $|K_{\mathrm{top}}| \le 4$ would give $|\{k \neq i_{\mathrm{top}} : r_k \neq 0\}| \le 3$, whereas $\{f_0, f_1, f_2, f_3\} \bmod (F \cdot xy)$ has dimension~$4$, contradicting its containment in $F \cdot xy + \affspan_F\{\homcomp_2(P_k - P_{i_{\mathrm{top}}}) : k \in K_{\mathrm{top}}\}$; thus $|K_{\mathrm{top}}| = 5$. Comparing $\homcomp_3(P_k - P_{i_{\mathrm{top}}}) = 0$ fixes $L_{k,1} + L_{k,2} = S_L$ independent of $k$. Over $\mathrm{char}(F) \neq 2$, write $L_{k,1} = \frac{1}{2}S_L + \delta_k$ and $L_{k,2} = \frac{1}{2}S_L - \delta_k$, so $\mathrm{evalXY0}(\homcomp_2(P_k - P_{i_{\mathrm{top}}})) = c_{\mathrm{base}}(\overline{\delta_{i_{\mathrm{top}}}}^2 - \overline{\delta_k}^2)$ with $\overline{\delta_k} := \mathrm{evalXY0}(\delta_k) \in F[z']_1$. Because $|K_{\mathrm{top}}| = 5$ enforces $\mathrm{evalXY0}(L_{k,i}) = 0$ for $k \in \{0,1\}$, we have $\overline{\delta_0} = \overline{\delta_1} = 0$, so every $\mathrm{evalXY0}(\homcomp_2(P_k - P_{i_{\mathrm{top}}}))$ lies in $\mathrm{Sym}^2(\affspan_F\{\overline{\delta_2},\allowbreak \overline{\delta_3},\allowbreak \overline{\delta_4}\})$ ($\le 3$ linear forms), contradicting Lemma~\ref{lem:o3a_rank4}(2) on $\mathrm{evalXY0}(T_2)$.
+    Here the proof splits according to the characteristic (\code{orbit3a\_d4\_22\_close}). If $(2 : F) = 0$, Lemma~\ref{lem:char2_o3a_22}(2), applied with $K = K_{\mathrm{top}}$ and $t = i_{\mathrm{top}}$, contradicts $T_j - \alpha_j xy \in \affspan_F\{\homcomp_2(P_k - P_{i_{\mathrm{top}}}) : k \in K_{\mathrm{top}}\}$. If $(2 : F) \neq 0$, comparing $\homcomp_3(P_k - P_{i_{\mathrm{top}}}) = 0$ fixes $L_{k,1} + L_{k,2} = S_L$ independent of $k$; write $L_{k,1} = \frac{1}{2}S_L + \delta_k$ and $L_{k,2} = \frac{1}{2}S_L - \delta_k$, so that $\homcomp_2(P_k - P_{i_{\mathrm{top}}}) = c_{\mathrm{base}}(d_{k,1} + d_{k,2} - d_{i_{\mathrm{top}},1} - d_{i_{\mathrm{top}},2})\,xy - c_{\mathrm{base}}(\delta_k^2 - \delta_{i_{\mathrm{top}}}^2)$ (\code{d4\_m\_other\_0\_22\_diff}). First, $|K_{\mathrm{top}}| = 5$: otherwise some $r_{k_L} = 0$, and every $T_j$ lies in the span of the five products $xy$ and $\delta_k^2$ ($k \neq k_L$), contradicting Lemma~\ref{lem:o3a_rank4}(1). Next, $|K_{\mathrm{top}}| = 5$ enforces $\mathrm{evalXY0}(L_{k,i}) = 0$ for $k \in \{0,1\}$, so $\overline{\delta_0} = \overline{\delta_1} = 0$ with $\overline{\delta_k} := \mathrm{evalXY0}(\delta_k) \in F[z']_1$, and $\mathrm{evalXY0}(\homcomp_2(P_k - P_{i_{\mathrm{top}}})) = c_{\mathrm{base}}(\overline{\delta_{i_{\mathrm{top}}}}^2 - \overline{\delta_k}^2)$ lies in $\mathrm{Sym}^2(\affspan_F\{\overline{\delta_2},\allowbreak \overline{\delta_3},\allowbreak \overline{\delta_4}\})$ ($\le 3$ linear forms) for every $k$, contradicting Lemma~\ref{lem:o3a_rank4}(2) on $\mathrm{evalXY0}(T_2)$.
   \end{itemize}
   \item $D \ge 5$ with $|M_{\mathrm{other}}| \ge 1$ (\code{d5\_m\_other\_1\_diff}, \code{d5\_m\_other\_2\_diff}, \code{d5\_m\_other\_ge3\_eq}, \code{d5\_m\_xy\_2\_one\_class\_diff}): Write
   \[
@@ -436,7 +526,7 @@ Every branch yields a contradiction, so $C.\mathrm{productCount} \ge 6$.
 \end{proof}
 
 \begin{lemma}[Exact $7$-Gate and $6$-Gate Upper Bounds]\label{lem:upper_bounds}
-Over \emph{every} field $F$ (including $\F_2$), $\Cinf(M_2) \le 7$ (\code{m2\_strassen\_upper\_bound}), while $\Cinf(\mathrm{Orbit}~1) = \Cinf(\mathrm{Orbit}~2) = \Cinf(\mathrm{Orbit}~3\mathrm{a}) = 6$ (with exact $6$-product upper bounds valid in every characteristic, and matching lower bounds over $(2 : F) \neq 0$, and in all $F$ for $\mathrm{Orbit}~1$).
+Over \emph{every} field $F$ (including $\F_2$), $\Cinf(M_2) \le 7$ (\code{m2\_strassen\_upper\_bound}), while $\Cinf(\mathrm{Orbit}~1) = \Cinf(\mathrm{Orbit}~2) = \Cinf(\mathrm{Orbit}~3\mathrm{a}) = 6$ (with exact $6$-product upper bounds and matching lower bounds valid in every characteristic).
 \end{lemma}
 
 \begin{proof}
@@ -459,17 +549,17 @@ and recovers $c_{11} = M_1 + M_4 - M_5 + M_7$, $c_{12} = M_3 + M_5$, $c_{21} = M
   P_6 &= -a_{11} a_{22}, &
   P_7 &= -b_{21}(a_{22} - a_{12} + b_{11}),
 \end{align*}
-computes $c_{11} = -P_3 + P_6 + P_7$, $c_{12} = P_1 + P_6$, $c_{21} = -P_3 + P_4 + P_6$, and $c_{22} = P_5 + P_6$ identically over every field $F$ (matching row-swapped Strassen $A \mapsto \begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}A$ where $(a_{11}+b_{22})$ kills the $7$th product).
+computes $c_{11} = -P_3 + P_6 + P_7$, $c_{12} = P_1 + P_6$, $c_{21} = -P_3 + P_4 + P_6$, and $c_{22} = P_5 + P_6$ identically over every field $F$ (matching row-swapped Algorithm~$\mathcal{M}$ of~\cite[Theorem~1.6]{Spiizer2026} under $A \mapsto \begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}A$, where $(a_{11}+b_{22})$ kills the product~$P_2$).
 \end{proof}
 
-\begin{proof}[Proof of Theorems~\ref{thm:main_char_ne2}, \ref{thm:orbits}, and Corollary~\ref{cor:char_zero}]
-Let $(2 : F) \neq 0$ and let $C$ compute $M_2$ over $F$. By Lemma~\ref{lem:e18}(2), $C.\mathrm{productCount} \ge 1$ and there exist a nonzero linear form $\ell$ and a \code{CircuitSeq} of length $C.\mathrm{productCount} - 1$ computing $M_2|_{\ker\ell}$. By Proposition~\ref{prop:six_orbits}, this sequence converts into one of equal length computing $\mathrm{orbitPolys}\,F\,\mathrm{orb}$ for one of $\mathrm{orb} \in \{\mathrm{orbit1},\allowbreak \mathrm{orbit2},\allowbreak \mathrm{orbit3a},\allowbreak \mathrm{orbit3b},\allowbreak \mathrm{orbit4},\allowbreak \mathrm{orbit5}\}$. Applying Theorem~\ref{thm:orbit1} ($\mathrm{orbit1}$), Theorem~\ref{thm:e13} ($\mathrm{orbit2},\allowbreak \mathrm{orbit3b},\allowbreak \mathrm{orbit4},\allowbreak \mathrm{orbit5}$), or Theorem~\ref{thm:orbit3a} ($\mathrm{orbit3a}$) forces $C.\mathrm{productCount} - 1 \ge 6$, i.e.\ $C.\mathrm{productCount} \ge 7$ (\code{m2\_unbounded\_fanin\_lb\_char\_ne\_two}). Combining this with Lemma~\ref{lem:upper_bounds} gives $\Cinf(M_2) = 7$ (Theorem~\ref{thm:main_char_ne2}), specializing immediately to \code{[CharZero F]} where $(2 : F) \neq 0$ (Corollary~\ref{cor:char_zero}), and assembling Proposition~\ref{prop:six_orbits}, Theorems~\ref{thm:orbit1}, \ref{thm:e13}, \ref{thm:orbit3a}, and Lemma~\ref{lem:upper_bounds} gives Theorem~\ref{thm:orbits}.
+\begin{proof}[Proof of Theorems~\ref{thm:main_char_ne2}, \ref{thm:orbits}, and Corollaries~\ref{cor:char_zero}, \ref{cor:char_two}]
+Let $F$ be any field and let $C$ compute $M_2$ over $F$. By Lemma~\ref{lem:e18}(2), $C.\mathrm{productCount} \ge 1$ and there exist a nonzero linear form $\ell$ and a \code{CircuitSeq} of length $C.\mathrm{productCount} - 1$ computing $M_2|_{\ker\ell}$. By Proposition~\ref{prop:six_orbits}, this sequence converts into one of equal length computing $\mathrm{orbitPolys}\,F\,\mathrm{orb}$ for one of $\mathrm{orb} \in \{\mathrm{orbit1},\allowbreak \mathrm{orbit2},\allowbreak \mathrm{orbit3a},\allowbreak \mathrm{orbit3b},\allowbreak \mathrm{orbit4},\allowbreak \mathrm{orbit5}\}$. Applying Theorem~\ref{thm:orbit1} ($\mathrm{orbit1}$), Theorem~\ref{thm:e13} ($\mathrm{orbit2},\allowbreak \mathrm{orbit3b},\allowbreak \mathrm{orbit4},\allowbreak \mathrm{orbit5}$), or Theorem~\ref{thm:orbit3a} ($\mathrm{orbit3a}$) forces $C.\mathrm{productCount} - 1 \ge 6$, i.e.\ $C.\mathrm{productCount} \ge 7$ (\code{m2\_unbounded\_fanin\_lb}). Combining this with Lemma~\ref{lem:upper_bounds} gives $\Cinf(M_2) = 7$ (Theorem~\ref{thm:main_char_ne2}, \code{m2\_unbounded\_fanin\_exact}), specializing to fields of characteristic~$0$ (Corollary~\ref{cor:char_zero}) and to fields with $(2 : F) = 0$, including $\F_2$ (Corollary~\ref{cor:char_two}, \code{m2\_unbounded\_fanin\_exact\_char\_two}, \code{m2\_unbounded\_fanin\_exact\_F2}), and assembling Proposition~\ref{prop:six_orbits}, Theorems~\ref{thm:orbit1}, \ref{thm:e13}, \ref{thm:orbit3a}, and Lemma~\ref{lem:upper_bounds} gives Theorem~\ref{thm:orbits}.
 \end{proof}
 
 \section{Lean 4.36.0 Formalization and Exact Symbolic Companion}\label{sec:formal}
 
 \subsection{Lean 4.36.0 + Mathlib4 Verification}
-All results are formally verified in Lean~4.36.0 (\code{mathlib4}~\code{v4.36.0}, commit \code{fc4f59e577fe} pinned in \code{lake-manifest.json}) across seven modules under \path{UnboundedFanInM2/} plus the barrel \code{UnboundedFanInM2.lean}, with \path{scripts/check_axioms.lean} auditing all exported theorems against the three standard axioms (\code{propext}, \code{Classical.choice}, \code{Quot.sound}) and zero \code{sorry}, \code{axiom}, or \code{native\_decide}. Table~\ref{tab:lean_map} records the 1:1 declaration mapping.
+All results are formally verified in Lean~4.36.0 (\code{mathlib4}~\code{v4.36.0}, commit \code{fc4f59e577fe} pinned in \code{lake-manifest.json}) across seven modules under \path{UnboundedFanInM2/} plus the barrel \code{UnboundedFanInM2.lean} ($14{,}651$ lines total). A fail-closed \code{Lean.collectAxioms} audit in \path{scripts/check_axioms.lean} checks all $24$ exported declarations strictly against the three standard axioms (\code{propext}, \code{Classical.choice}, \code{Quot.sound}) with zero \code{sorry}, \code{axiom}, \code{unsafe}, or \code{native\_decide}, complemented by sequential per-module \code{lake env leanchecker} replay in \path{.github/workflows/verify.yml}. Table~\ref{tab:lean_map} records the 1:1 declaration mapping.
 
 \begin{table}[htbp]
 \centering
@@ -483,27 +573,31 @@ Paper Reference & Module & Formal Identifier (\code{UnboundedFanInM2.*}) \\
 \midrule
 Def.~A.1, Sec.~\ref{sec:model} & \code{Model.lean}, \code{Elimination.lean} & \code{ArithCircuit}\newline \code{CircuitSeq}\newline \code{ValidActiveSeq}\newline \code{eliminate\_loop} \\
 Lemma~\ref{lem:e18}, Prop.~\ref{prop:six_orbits} & \code{M2Orbits.lean} & \code{reduce\_circuitSeq\_nonredundant}\newline \code{lemma\_e18\_hyperplane\_reduction}\newline \code{m2\_hyperplane\_six\_orbits} \\
-Lemma~\ref{lem:hessian}, Thm.~\ref{thm:orbit1} & \code{M2HessianAndOrbit1.lean} & \code{det3\_rank2\_eq\_zero}\newline \code{orbit\_no\_rank2}\newline \code{orbit3a\_unique\_rank2\_line}\newline \code{orbit\_has\_hessian\_rank4}\newline \code{orbit1\_unbounded\_fanin\_lb} \\
+Lemmas~\ref{lem:hessian}, \ref{lem:char2_o3b}, Thm.~\ref{thm:orbit1} & \code{M2HessianAndOrbit1.lean} & \code{det3\_rank2\_eq\_zero}\newline \code{orbit3b\_g0\_eq\_zero\_of\_rank2}\newline \code{orbit\_no\_rank2}\newline \code{orbit3a\_unique\_rank2\_line}\newline \code{orbit\_has\_hessian\_rank4}\newline \code{orbit1\_unbounded\_fanin\_lb} \\
 Lemma~\ref{lem:c2_tools}, Thm.~\ref{thm:c2} & \code{M2QuadraticRank.lean} & \code{strassen\_commutator\_rank\_lb}\newline \code{orbit2\_bilinear\_rank\_ge\_six}\newline \code{pure\_B\_ufd\_confinement}\newline \code{orbit\_linearIndependent}\newline \code{orbit\_c2\_ge\_six} \\
 Lemmas~\ref{lem:direct_psi}, \ref{lem:hessian_span3}, Thm.~\ref{thm:e13} & \code{PartialHomogE13.lean} & \code{direct\_psi\_factor\_uniqueness}\newline \code{hessian2\_rank\_le\_of\_in\_span\_linear}\newline \code{lemma\_e13\_arbitrary\_depth}\newline \code{orbit\_e13\_c\_infty\_ge\_six} \\
-Lemma~\ref{lem:o3a_rank4}, Thm.~\ref{thm:orbit3a}, Lem.~\ref{lem:upper_bounds}, Thms.~\ref{thm:main_char_ne2}, \ref{thm:orbits}, Cor.~\ref{cor:char_zero} & \code{M2Orbit3aAndMain.lean}, root & \code{orbit3a\_unbounded\_fanin\_lb}\newline \code{m2\_strassen\_upper\_bound}\newline \code{m2\_unbounded\_fanin\_lb\_char\_ne\_two}\newline \code{m2\_unbounded\_fanin\_exact\_char\_ne\_two}\newline \code{m2\_unbounded\_fanin\_exact\_char\_zero}\newline \code{main\_theorems\_summary} \\
+Lemmas~\ref{lem:o3a_rank4}, \ref{lem:char2_o3a_22}, Thm.~\ref{thm:orbit3a}, Lem.~\ref{lem:upper_bounds}, Thms.~\ref{thm:main_char_ne2}, \ref{thm:orbits}, Cors.~\ref{cor:char_zero}, \ref{cor:char_two} & \code{M2Orbit3aAndMain.lean}, root & \code{d4\_m\_other\_0\_22\_diff\_prod} (private)\newline \code{orbit3a\_d4\_22\_close\_char\_two} (private)\newline \code{orbit3a\_unbounded\_fanin\_lb}\newline \code{m2\_strassen\_upper\_bound}\newline \code{m2\_unbounded\_fanin\_lb}\newline \code{m2\_unbounded\_fanin\_exact}\newline \code{m2\_unbounded\_fanin\_exact\_char\_two}\newline \code{m2\_unbounded\_fanin\_exact\_F2}\newline \code{m2\_unbounded\_fanin\_lb\_char\_ne\_two}\newline \code{m2\_unbounded\_fanin\_exact\_char\_ne\_two}\newline \code{m2\_unbounded\_fanin\_exact\_char\_zero}\newline \code{main\_theorems\_summary} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \subsection{Exact Symbolic Companion}
-The pure-stdlib verifier \path{verify/m2_unbounded_fanin_verify.py} ($12/12$ \texttt{pytest} checks in \path{verify/test_m2_unbounded_fanin_verify.py}) independently confirms exact $0$-error Strassen $7$-product circuits over $\Q, \F_2, \F_3, \F_5$ (exhaustive over all $256$ $\F_2$-points), explicit $6$-product witnesses for Orbits~$1, 2, 3\mathrm{a}$ and $7$-product restrictions for $3\mathrm{b}, 4, 5$, Theorem~1.6 factor containment in $\{\mathrm{orbit1}, \mathrm{orbit2}, \mathrm{orbit3a}\}$, exhaustive $\GL_2(\F_q)^3 \rtimes \Z_2$ partitioning on $\F_2$ ($255$ forms) and $\F_3$ ($6,560$ forms), pure-cube $3\times 3$ and unit $4\times 4$ minors, exhaustive $8,128$ rank-$1$ checks for $C_2 \ge 6$ over $\F_2$, and adversarial Orbit~$3\mathrm{a}$ $D=3\dots 6$ obstructions.
+The pure-stdlib verifier \path{verify/m2_unbounded_fanin_verify.py} ($14/14$ \texttt{pytest} checks in \path{verify/test_m2_unbounded_fanin_verify.py}) independently confirms exact $0$-error Strassen $7$-product circuits over $\Q, \F_2, \F_3, \F_5$ (exhaustive over all $256$ $\F_2$-points), explicit $6$-product witnesses for Orbits~$1, 2, 3\mathrm{a}$ and $7$-product restrictions for $3\mathrm{b}, 4, 5$, Theorem~1.6 factor containment in $\{\mathrm{orbit1}, \mathrm{orbit2}, \mathrm{orbit3a}\}$, exhaustive $\GL_2(\F_q)^3 \rtimes \Z_2$ partitioning on $\F_2$ ($255$ forms) and $\F_3$ ($6,560$ forms), pure-cube $3\times 3$ and unit $4\times 4$ minors, exhaustive $8,128$ rank-$1$ checks for $C_2 \ge 6$ over $\F_2$, exhaustive $16,384$-pair $\F_2$ verification of Lemma~\ref{lem:char2_o3b} together with characteristic-free $\homcomp_2$ difference identities and dimension-$3$ quotient checks for Lemma~\ref{lem:char2_o3a_22}, and adversarial Orbit~$3\mathrm{a}$ $D=3\dots 6$ obstructions.
 
 \subsection{AI-Assistance and Methodology Disclosure}
-In the interest of complete scholarly transparency regarding attribution: the detailed proof discovery and technical constructions, the Lean~4.36.0 formalization, the companion Python exact symbolic verifier, and the drafting of the manuscript text were predominantly generated by AI systems orchestrated and directed by the author. The human author selected the target open problems from~\cite{Spiizer2026}, steered the overall orbit classification and characteristic-general proof architecture, audited the formalization of Definition~A.1 and every exported theorem statement against the literature, and enforced scope boundaries and consistency checks across both proof systems. Because every theorem statement and proof step is compiled and checked deterministically by the Lean~4.36.0 kernel against \texttt{mathlib4 v4.36.0} (alongside exact rational and finite-field Python verification), correctness is established without relying on any unverified heuristic claim and can be audited independently both from the written proofs in Sections~2--6 and from the Lean~4 codebase.
+In the interest of complete scholarly transparency regarding attribution and authorship roles across versions:
+\begin{itemize}
+  \item \emph{Initial characteristic-$\neq 2$ version} (\textup{v1}, \emph{first author}): The detailed proof discovery and technical constructions for $\mathrm{char}(F) \neq 2$ (including the characteristic-general $\psi_{\mathrm{hom}}$ replacement for formal power-series logarithms and the Orbit~$3\mathrm{a}$ weighted-homogeneity branches), the initial Lean~4.36.0 + Mathlib4 formalization, the initial companion Python exact symbolic verifier, and the drafting of the v1 manuscript text were predominantly generated by AI systems orchestrated and directed by the first author (Y.-J.~Lee). The first author selected the target open problems from~\cite{Spiizer2026}, steered the overall orbit classification and characteristic-general proof architecture, audited the formalization of Definition~A.1 and every exported theorem statement against the literature, and enforced scope boundaries and consistency checks across both proof systems.
+  \item \emph{Characteristic-$2$ extension and expanded literature context} (\textup{v2}, \emph{second author}): Following review of the initial v1 manuscript and formalization, the second author (Y.~Spiizer) identified that the hypothesis $(2 : F) \neq 0$ was consumed at only two steps, contributed the characteristic-$2$ branch lemmas (Lemmas~\ref{lem:char2_o3b} and~\ref{lem:char2_o3a_22}) together with their Lean~4 formalizations extending $\Cinf(M_2) = 7$ to every field, corrected the dimension-$3$ quotient argument in the $|K_{\mathrm{top}}| \le 4$ subcase of Theorem~\ref{thm:orbit3a}, added the formal-polynomial versus finite-field function clarification in Remark~\ref{rem:limits}, and drafted the expanded literature review and bibliography in Section~\ref{sec:intro}. The first author then integrated these contributions, extended the companion Python symbolic verifier with the corresponding characteristic-$2$ tests, and independently re-verified the full Lean~4 build and manuscript.
+\end{itemize}
+Because every theorem statement and proof step is compiled and checked deterministically by the Lean~4.36.0 kernel against \texttt{mathlib4 v4.36.0} (strictly standard axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound}, zero \code{sorry} placeholders), alongside exact rational and finite-field Python verification, correctness is established without relying on any unverified heuristic claim and can be audited independently both from the written proofs in Sections~\ref{sec:model}--\ref{sec:orbit3a} and from the Lean~4 codebase.
 
-\section{Scope, Limitations, and Open Problems}
+\section{Scope, Limitations, and Open Problems}\label{sec:scope}
 
 \begin{remark}[Honest Model and Characteristic Boundaries]\label{rem:limits}
-Theorem~\ref{thm:main_char_ne2} establishes $\Cinf(M_2) = 7$ strictly for \emph{exact}, \emph{division-free} arithmetic circuits ($\mathrm{Definition~A.1}$) over fields $F$ with $(2 : F) \neq 0$. Four natural extensions remain open:
+Theorem~\ref{thm:main_char_ne2} establishes $\Cinf(M_2) = 7$ strictly for \emph{exact}, \emph{division-free} arithmetic circuits ($\mathrm{Definition~A.1}$) over every field $F$, in every characteristic. It concerns formal polynomial identities; circuits that need only agree as functions on $\F_q^8$ (where $x^q = x$ may be used) form a different model to which it does not apply. Three natural extensions remain open:
 \begin{enumerate}
-  \item \textbf{Characteristic $2$ ($\F_2$):} While Strassen's $7$-product upper bound ($\Cinf(M_2) \le 7$), Lemma~E.18, the $6$-orbit classification, $\Cinf(\mathrm{Orbit}~1) = 6$, and $C_2 \ge 6$ across all non-trivial orbits (including exhaustive $\F_2$ verification) all hold over $\F_2$, our scaled symmetric Hessian $H_2(q)$ loses diagonal entries ($2\,\mathrm{coeff}_{X_i^2} = 0$) in characteristic~$2$, leaving whether $6 \le \Cinf(M_2)$ (and hence $\Cinf(M_2) = 7$) over $\mathrm{char}(F) = 2$ open. Replacing $H_2(q)$ by polarization forms or Arf invariants is a promising direction.
-  \item \textbf{Exactness on Orbits~$3\mathrm{b}, 4, 5$:} Over $\mathrm{char}(F) \neq 2$, we prove $6 \le \Cinf(\mathrm{Orbit}~k) \le 7$ for $k \in \{3\mathrm{b}, 4, 5\}$. Because all factors of optimal $7$-product bilinear schemes ($\mathrm{Strassen}$, $\mathcal{M}$, $\mathcal{R}_I$, $\mathrm{Waksman}$) lie strictly in Orbits~$1, 2, 3\mathrm{a}$, determining whether Orbits~$3\mathrm{b}, 4, 5$ actually require $7$ products in $\Cinf$ remains open.
+  \item \textbf{Exactness on Orbits~$3\mathrm{b}, 4, 5$:} Over every field, we prove $6 \le \Cinf(\mathrm{Orbit}~k) \le 7$ for $k \in \{3\mathrm{b}, 4, 5\}$. Because all factors of optimal $7$-product quadratic schemes ($\mathrm{Strassen}$, $\mathcal{M}$, $\mathcal{R}_I$, $\mathrm{Waksman}$) lie strictly in Orbits~$1, 2, 3\mathrm{a}$, determining whether Orbits~$3\mathrm{b}, 4, 5$ actually require $7$ products in $\Cinf$ remains open.
   \item \textbf{Division gates (Lemma~B.3):} Extending $\Cinf(M_2) = 7$ when division gates are allowed remains open.
   \item \textbf{Larger matrix multiplication ($M_n$, $n \ge 3$) and border rank:} Neither $M_3$ unbounded fan-in complexity nor approximate/border complexity (where $M_2|_{a_{22}=0}$ drops to $5$ multiplications~\cite{BiniEtAl1979}) is implied by Theorem~\ref{thm:main_char_ne2}.
 \end{enumerate}
@@ -511,26 +605,161 @@ Theorem~\ref{thm:main_char_ne2} establishes $\Cinf(M_2) = 7$ strictly for \emph{
 
 \begin{thebibliography}{99}
 
+\bibitem{BaurStrassen83}
+W.~Baur and V.~Strassen, \emph{The complexity of partial derivatives}, Theoretical Computer Science \textbf{22} (1983), 317--330.
+
 \bibitem{BiniEtAl1979}
 D.~Bini, M.~Capovani, F.~Romani, and G.~Lotti, \emph{$O(n^{2.7799})$ complexity for $n \times n$ approximate matrix multiplication}, Information Processing Letters \textbf{8} (1979), no.~5, 234--235.
+
+\bibitem{Blaser99CC}
+M.~Bl{\"a}ser, \emph{Lower bounds for the multiplicative complexity of matrix multiplication}, Computational Complexity \textbf{8} (1999), no.~3, 203--226.
+
+\bibitem{Blaser00CC}
+M.~Bl{\"a}ser, \emph{Lower bounds for the bilinear complexity of associative algebras}, Computational Complexity \textbf{9} (2000), 73--112.
 
 \bibitem{Blaser2003}
 M.~Bl{\"a}ser, \emph{On the complexity of the multiplication of matrices of small formats}, Journal of Complexity \textbf{19} (2003), no.~1, 43--60.
 
+\bibitem{Blaser04SICOMP}
+M.~Bl{\"a}ser, \emph{A complete characterization of the algebras of minimal bilinear complexity}, SIAM Journal on Computing \textbf{34} (2004), no.~2, 277--298.
+
+\bibitem{Blaser13Survey}
+M.~Bl{\"a}ser, \emph{Fast matrix multiplication}, Theory of Computing Graduate Surveys \textbf{5} (2013), 1--60.
+
+\bibitem{BlaserCZ18}
+M.~Bl{\"a}ser, M.~Christandl, and J.~Zuiddam, \emph{The border support rank of two-by-two matrix multiplication is seven}, Chicago Journal of Theoretical Computer Science \textbf{2018} (2018), no.~5, 1--16.
+
+\bibitem{BoyarFind18}
+J.~Boyar and M.~G. Find, \emph{Multiplicative complexity of vector valued Boolean functions}, Theoretical Computer Science \textbf{720} (2018), 36--46.
+
+\bibitem{BoyarPeraltaPochuev00}
+J.~Boyar, R.~Peralta, and D.~Pochuev, \emph{On the multiplicative complexity of Boolean functions over the basis $(\wedge,\oplus,1)$}, Theoretical Computer Science \textbf{235} (2000), no.~1, 43--57.
+
+\bibitem{BrockettDobkin78}
+R.~W. Brockett and D.~Dobkin, \emph{On the optimal evaluation of a set of bilinear forms}, Linear Algebra and its Applications \textbf{19} (1978), 207--235.
+
+\bibitem{Bshouty89}
+N.~H. Bshouty, \emph{A lower bound for matrix multiplication}, SIAM Journal on Computing \textbf{18} (1989), no.~4, 759--765.
+
+\bibitem{Bshouty95}
+N.~H. Bshouty, \emph{On the additive complexity of $2 \times 2$ matrix multiplication}, Information Processing Letters \textbf{56} (1995), no.~6, 329--335.
+
+\bibitem{BurgisserCS97}
+P.~B{\"u}rgisser, M.~Clausen, and M.~A. Shokrollahi, \emph{Algebraic Complexity Theory}, Grundlehren der mathematischen Wissenschaften, vol.~315, Springer, 1997.
+
+\bibitem{Burichenko14}
+V.~P. Burichenko, \emph{On symmetries of the Strassen algorithm}, preprint \texttt{arXiv:1408.6273} (2014).
+
+\bibitem{Burichenko15}
+V.~P. Burichenko, \emph{Symmetries of matrix multiplication algorithms. I}, preprint \texttt{arXiv:1508.01110} (2015).
+
+\bibitem{Burichenko22}
+V.~P. Burichenko, \emph{The isotropy group of the matrix multiplication tensor}, preprint \texttt{arXiv:2210.16565} (2022).
+
+\bibitem{CaiChenLi10}
+J.-Y. Cai, X.~Chen, and D.~Li, \emph{Quadratic lower bound for permanent vs.\ determinant in any characteristic}, Computational Complexity \textbf{19} (2010), 37--56.
+
+\bibitem{ChiantiniILO19}
+L.~Chiantini, C.~Ikenmeyer, J.~M. Landsberg, and G.~Ottaviani, \emph{The geometry of rank decompositions of matrix multiplication I: $2\times 2$ matrices}, Experimental Mathematics \textbf{28} (2019), no.~3, 322--327.
+
+\bibitem{deGroote78I}
+H.~F. de~Groote, \emph{On varieties of optimal algorithms for the computation of bilinear mappings I. The isotropy group of a bilinear mapping}, Theoretical Computer Science \textbf{7} (1978), no.~1, 1--24.
+
 \bibitem{DeGroote1978}
 H.~F. de~Groote, \emph{On varieties of optimal algorithms for the computation of bilinear mappings II. Optimal algorithms for $2\times 2$-matrix multiplication}, Theoretical Computer Science \textbf{7} (1978), no.~2, 127--148.
+
+\bibitem{deGroote78III}
+H.~F. de~Groote, \emph{On varieties of optimal algorithms for the computation of bilinear mappings III. Optimal algorithms for the computation of $xy$ and $yx$ where $x,y \in M_2(K)$}, Theoretical Computer Science \textbf{7} (1978), no.~3, 239--249.
+
+\bibitem{deMouraUllrich21}
+L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language}, Automated Deduction -- CADE~28, Lecture Notes in Computer Science, vol.~12699, Springer, 2021, pp.~625--635.
+
+\bibitem{Fawzi22AlphaTensor}
+A.~Fawzi, M.~Balog, A.~Huang, T.~Hubert, B.~Romera-Paredes, M.~Barekatain, A.~Novikov, F.~J.~R. Ruiz, J.~Schrittwieser, G.~Swirszcz, D.~Silver, D.~Hassabis, and P.~Kohli, \emph{Discovering faster matrix multiplication algorithms with reinforcement learning}, Nature \textbf{610} (2022), no.~7930, 47--53.
+
+\bibitem{GrigorievKarpinski98}
+D.~Grigoriev and M.~Karpinski, \emph{An exponential lower bound for depth 3 arithmetic circuits}, Proceedings of the 30th Annual ACM Symposium on Theory of Computing (STOC), 1998, pp.~577--582.
+
+\bibitem{GrigorievRazborov00}
+D.~Grigoriev and A.~A. Razborov, \emph{Exponential lower bounds for depth 3 arithmetic circuits in algebras of functions over finite fields}, Applicable Algebra in Engineering, Communication and Computing \textbf{10} (2000), no.~6, 465--487.
+
+\bibitem{HauensteinIL13}
+J.~D. Hauenstein, C.~Ikenmeyer, and J.~M. Landsberg, \emph{Equations for lower bounds on border rank}, Experimental Mathematics \textbf{22} (2013), no.~4, 372--383 (\texttt{arXiv:1305.0779}).
 
 \bibitem{HopcroftKerr1971}
 J.~E. Hopcroft and L.~R. Kerr, \emph{On minimizing the number of multiplications necessary for matrix multiplication}, SIAM Journal on Applied Mathematics \textbf{20} (1971), no.~1, 30--36.
 
+\bibitem{HopcroftMusinski73}
+J.~E. Hopcroft and J.~Musinski, \emph{Duality applied to the complexity of matrix multiplication and other bilinear forms}, SIAM Journal on Computing \textbf{2} (1973), no.~3, 159--173.
+
+\bibitem{HrubesWY11}
+P.~Hrube{\v{s}}, A.~Wigderson, and A.~Yehudayoff, \emph{Non-commutative circuits and the sum-of-squares problem}, Journal of the American Mathematical Society \textbf{24} (2011), no.~3, 871--898.
+
+\bibitem{HrubesYehudayoff11Ring}
+P.~Hrube{\v{s}} and A.~Yehudayoff, \emph{Arithmetic complexity in ring extensions}, Theory of Computing \textbf{7} (2011), no.~1, 119--129.
+
+\bibitem{IkenmeyerLysikov19}
+C.~Ikenmeyer and V.~Lysikov, \emph{Strassen's $2\times 2$ matrix multiplication algorithm: a conceptual perspective}, Annali dell'Universit{\`a} di Ferrara. Sezione VII. Scienze Matematiche \textbf{65} (2019), no.~2, 241--248.
+
+\bibitem{JaJa80}
+J.~Ja'Ja', \emph{On the complexity of bilinear forms with commutativity}, SIAM Journal on Computing \textbf{9} (1980), no.~4, 713--728.
+
+\bibitem{JaJaTakche85}
+J.~Ja'Ja' and J.~Takche, \emph{Improved lower bounds for some matrix multiplication problems}, Information Processing Letters \textbf{21} (1985), no.~3, 123--127.
+
+\bibitem{JaJaTakche86}
+J.~Ja'Ja' and J.~Takche, \emph{On the validity of the direct sum conjecture}, SIAM Journal on Computing \textbf{15} (1986), no.~4, 1004--1020.
+
+\bibitem{KauersMoosbauer23}
+M.~Kauers and J.~Moosbauer, \emph{Flip graphs for matrix multiplication}, Proceedings of the 2023 International Symposium on Symbolic and Algebraic Computation (ISSAC), ACM, 2023, pp.~381--388.
+
+\bibitem{Kumar19}
+M.~Kumar, \emph{A quadratic lower bound for homogeneous algebraic branching programs}, Computational Complexity \textbf{28} (2019), no.~3, 409--435.
+
+\bibitem{Landsberg06}
+J.~M. Landsberg, \emph{The border rank of the multiplication of $2\times 2$ matrices is seven}, Journal of the American Mathematical Society \textbf{19} (2006), no.~2, 447--459.
+
 \bibitem{Lee2026DivAlg}
 Y.-J.~Lee, \emph{Unbounded fan-in lower bounds for finite-dimensional division algebras and the exact complexity $C_\infty(\mathbb{C}^c) = 3c$}, Zenodo preprint, \url{https://doi.org/10.5281/zenodo.24604175}, repository \url{https://github.com/kpcpark/unbounded-fanin-divalg} (2026).
+
+\bibitem{mathlib20}
+The mathlib Community, \emph{The Lean mathematical library}, Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP), 2020, pp.~367--381.
+
+\bibitem{MignonRessayre04}
+T.~Mignon and N.~Ressayre, \emph{A quadratic bound for the determinant and permanent problem}, International Mathematics Research Notices \textbf{2004} (2004), no.~79, 4241--4253.
+
+\bibitem{MirwaldSchnorr92}
+R.~Mirwald and C.-P. Schnorr, \emph{The multiplicative complexity of quadratic Boolean forms}, Theoretical Computer Science \textbf{102} (1992), no.~2, 307--328.
+
+\bibitem{Morse26}
+G.~Morse, \emph{Unrestricted Boolean multiplicative complexity of four-term binary polynomial multiplication: rational places, Hasse jets, and the failure of nonlinear feedback}, preprint \texttt{arXiv:2608.30238} (2026).
+
+\bibitem{NanniyurJayanti26}
+S.~Nanniyur and S.~Jayanti, \emph{Machine-verifying Toom--Cook multiplication with integer evaluation points}, preprint \texttt{arXiv:2603.14038} (2026).
+
+\bibitem{NisanWigderson96}
+N.~Nisan and A.~Wigderson, \emph{Lower bounds on arithmetic circuits via partial derivatives}, Computational Complexity \textbf{6} (1996), no.~3, 217--234.
+
+\bibitem{NissimSchwartzSpiizer26}
+R.~Nissim, O.~Schwartz, and Y.~Spiizer, \emph{The division barrier: optimal bounds and structural limits in Toom--Cook interpolation}, Proceedings of the 2026 Annual ACM--SIAM Symposium on Discrete Algorithms (SODA), SIAM, 2026, pp.~5241--5254.
 
 \bibitem{RSV2000}
 J.~Radhakrishnan, P.~Sen, and S.~Vishwanathan, \emph{Depth-3 arithmetic circuits for $S_n^2(X)$ and extensions of the Graham--Pollack theorem}, FSTTCS, Lecture Notes in Computer Science, Springer, 2000.
 
+\bibitem{Raz03}
+R.~Raz, \emph{On the complexity of matrix product}, SIAM Journal on Computing \textbf{32} (2003), no.~5, 1356--1369.
+
+\bibitem{RazShpilka03}
+R.~Raz and A.~Shpilka, \emph{Lower bounds for matrix product in bounded depth circuits with arbitrary gates}, SIAM Journal on Computing \textbf{32} (2003), no.~2, 488--513.
+
+\bibitem{Shpilka03}
+A.~Shpilka, \emph{Lower bounds for matrix product}, SIAM Journal on Computing \textbf{32} (2003), no.~5, 1185--1200.
+
 \bibitem{ShpilkaWigderson2001}
 A.~Shpilka and A.~Wigderson, \emph{Depth-3 arithmetic circuits over fields of characteristic zero}, Computational Complexity \textbf{10} (2001), 1--27.
+
+\bibitem{ShpilkaYehudayoff10}
+A.~Shpilka and A.~Yehudayoff, \emph{Arithmetic circuits: a survey of recent results and open questions}, Foundations and Trends in Theoretical Computer Science \textbf{5} (2010), no.~3--4, 207--388.
 
 \bibitem{Spiizer2026}
 Y.~Spiizer, \emph{Partial homogenization and the structure of optimal algebraic algorithms}, preprint \texttt{arXiv:2611.23622v1} (November 17, 2026).
@@ -538,11 +767,20 @@ Y.~Spiizer, \emph{Partial homogenization and the structure of optimal algebraic 
 \bibitem{Strassen1969}
 V.~Strassen, \emph{Gaussian elimination is not optimal}, Numerische Mathematik \textbf{13} (1969), 354--356.
 
+\bibitem{Strassen73Degree}
+V.~Strassen, \emph{Die Berechnungskomplexit{\"a}t von elementarsymmetrischen Funktionen und von Interpolationskoeffizienten}, Numerische Mathematik \textbf{20} (1973), no.~3, 238--251.
+
 \bibitem{Strassen1973}
 V.~Strassen, \emph{Vermeidung von Divisionen}, Journal f{\"u}r die reine und angewandte Mathematik \textbf{264} (1973), 184--202.
 
 \bibitem{Strassen1983}
 V.~Strassen, \emph{Rank and optimal computation of generic tensors}, Linear Algebra and its Applications \textbf{52/53} (1983), 645--685.
+
+\bibitem{Wang26Automated}
+C.~Wang, \emph{Automated lower bounds for bilinear complexity over finite fields}, preprint \texttt{arXiv:2603.07280} (2026).
+
+\bibitem{Wang26ThreeByThree}
+C.~Wang, \emph{A lower bound of 21 for $3\times 3$ matrix multiplication over $\mathbb{F}_2$}, preprint \texttt{arXiv:2609.06725} (2026).
 
 \bibitem{Winograd1971}
 S.~Winograd, \emph{On multiplication of $2\times 2$ matrices}, Linear Algebra and its Applications \textbf{4} (1971), no.~4, 381--388.

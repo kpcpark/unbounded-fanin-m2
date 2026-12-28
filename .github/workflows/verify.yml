@@ -1,0 +1,73 @@
+name: Verify Lean 4 Kernel & Exact Python Suite
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan and pinned Lean toolchain
+        shell: bash
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Verify Lean & Mathlib toolchain versions
+        shell: bash
+        run: |
+          lean --version
+          lake --version
+
+      - name: Fetch prebuilt Mathlib4 olean cache
+        shell: bash
+        run: lake exe cache get
+
+      - name: Build UnboundedFanInM2 Lean 4 library
+        shell: bash
+        run: lake build
+
+      - name: Fail-closed axiom audit over 24 exported declarations
+        shell: bash
+        run: lake env lean scripts/check_axioms.lean
+
+      - name: Required olean kernel replay (toolchain-bundled leanchecker, sequential per module)
+        shell: bash
+        run: |
+          # Replay each of the 7 implementation modules sequentially.
+          # Bare root module `UnboundedFanInM2` is omitted here because Lean 4.36.0
+          # `leanchecker` expands module prefixes (`target.isPrefixOf m`) and replays
+          # all 8 modules concurrently, exhausting 16 GB runners; the 45-line root
+          # barrel only bundles `main_theorems_summary` from theorems already replayed
+          # below and is verified by `lake build` and `scripts/check_axioms.lean`.
+          for mod in \
+            UnboundedFanInM2.Model \
+            UnboundedFanInM2.Elimination \
+            UnboundedFanInM2.M2Orbits \
+            UnboundedFanInM2.M2HessianAndOrbit1 \
+            UnboundedFanInM2.M2QuadraticRank \
+            UnboundedFanInM2.PartialHomogE13 \
+            UnboundedFanInM2.M2Orbit3aAndMain; do
+            echo "=== leanchecker: $mod ==="
+            lake env leanchecker -v "$mod"
+          done
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run standalone exact Python verification suite (pure stdlib)
+        shell: bash
+        run: |
+          python verify/run_verify.py
+          python -m pip install --no-cache-dir pytest
+          pytest verify/test_m2_unbounded_fanin_verify.py -v
